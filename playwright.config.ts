@@ -20,7 +20,15 @@ export default defineConfig({
   projects: [
     { name: 'api', testDir: './tests/api' },
     // Browsers are memory-hungry; 2 parallel e2e workers keeps the machine responsive (decisions.md).
-    { name: 'e2e', testDir: './tests/e2e', workers: 2, use: { ...devices['Desktop Chrome'] } },
+    // The dev server compiles pages on demand, so browser tests get more time than the 30 s / 5 s defaults.
+    {
+      name: 'e2e',
+      testDir: './tests/e2e',
+      workers: 2,
+      timeout: 60_000,
+      expect: { timeout: 10_000 },
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
   // The dev server normally already runs in pane 5; reuse it rather than starting a second one.
   // Readiness is probed on /api/health so one broken page doesn't make Playwright think the server is down.

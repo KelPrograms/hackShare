@@ -8,9 +8,9 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | S2 | Supabase, Playwright browsers, npm scripts | orchestrator | S1 | done | 1 | initial | config is supabase/config.jsonc |
 | S3 | Shared instructions, permissions, docs | orchestrator | S2 | done | 1 | initial | CLAUDE.md and settings.json copied from plan Appendices A and B |
 | S4 | Initial commit on main | orchestrator | S3 | done | 1 | initial | |
-| S5 | Owner start-up checklist | owner + orchestrator | S4 | todo | 0 | | |
-| F0.1 | Server core, auth helper, base schema and seed | backend | S5 | todo | 0 | | |
-| F0.2 | Playwright setup and test helpers | tests | S5 | todo | 0 | | parallel with F0.1; tests worker creates build/teamfinder first |
+| S5 | Owner start-up checklist | owner + orchestrator | S4 | done | 1 | | all three workers joined and posted ready |
+| F0.1 | Server core, auth helper, base schema and seed | backend | S5 | in progress | 1 | | implemented and verified; awaiting commit |
+| F0.2 | Playwright setup and test helpers | tests | S5 | in progress | 1 | | branch created; tests written, failing (404) until F0.1 as expected |
 | F1.1 | Profiles contract, migration, seed users | backend | F0 | todo | 0 | | |
 | F1.2 | Profile API tests | tests | F1.1 | todo | 0 | | |
 | F1.3 | Profile server code and routes | backend | F1.1 | todo | 0 | | |

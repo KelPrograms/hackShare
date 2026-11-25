@@ -15,3 +15,21 @@ One line per decision, with the reason. Only the orchestrator edits this file; w
 - **`CLAUDE.md` and `.claude/settings.json` are copied verbatim from the plan's Appendices A and B** (owner's instruction). The Next.js 16 notes above live here, not in `CLAUDE.md`.
 - **CodeRabbit's skill is `coderabbit:code-review`** (plugin 1.3.4), not `coderabbit:review`, and its agent output flag is `--agent`, not `--prompt-only`. Fixed in the design, the plan (incl. Appendix B) and `.claude/settings.json`. The CLI is at `%LOCALAPPDATA%\Programs\coderabbit\coderabbit.exe` (signed by CodeRabbit Inc.) and is logged in.
 - **`.gitignore` allows `.env.example`** (the starter's `.env*` rule would have hidden it) and ignores Playwright output folders.
+
+## Run (orchestrator, autonomous)
+
+- **Panes:** orchestrator `#w3-10`, frontend `#w3-11`, tests `#w3-12`, backend `#w3-13`, dev server `#w3-15`. S5 smoke test counted as passed: all three workers joined the channel and posted "ready" on their own.
+- **Workers report back with `send_message` to `#w3-10` (replying to the task) as well as posting in the channel.** A plain channel post doesn't wake an idle orchestrator, so reports could sit unread.
+- **Orchestrator doc edits (`docs/tasks.md`, `docs/decisions.md`) are committed with the next task commit** the orchestrator lists, since only the tests worker commits.
+
+### Feature 0 (foundation)
+- **Sign-in check order:** `getCurrentUser()` reads an `Authorization: Bearer` token first (verified with `supabase.auth.getUser(token)`), else the `@supabase/ssr` cookie session, cached per request with React `cache()`. The token path exists so API tests can sign in without a browser.
+- **RLS is on with no policies for every table except chat** (roles, skills, hackathons so far). The public anon key can't read or write them through Supabase's REST API; only the server's direct connection can. Chat tables get read policies in F5.
+- **postgres.js returns camelCase columns** (`transform: postgres.camel`) so rows match the contracts; counts are cast to `int` and dates to `text` in SQL.
+- **`route()` helper:** `route(handler, { status: 201 })` for creating POSTs, a `null` result → 204, unexpected errors → 500 with a generic message (details logged on the server only).
+- **Extra shared exports:** `core.ts` has `ERROR_STATUS` (code → HTTP status), `AuthUser`, `HealthResponse`; `validate.ts` has `parseBody`, `parseQuery`, `parseParams`, `parseIdParam` (a malformed uuid → 404 `not_found`, same as a missing row).
+- **Seeded hackathon dates are relative to the reset day**, so they're always upcoming. Six hackathons, max team size 4 except Atlantic Hack Sprint (5). Docker counts as a DevOps skill, not Backend, for matching.
+- **`src/proxy.ts` only refreshes the sign-in cookie** (and skips requests without one). It doesn't protect pages; each signed-in page calls `getCurrentUser()` and redirects itself.
+- **`server-only` installed** (orchestrator): server files import it so a browser component that accidentally imports `src/server` fails loudly instead of shipping database code to the browser.
+- **`.env.local` uses the legacy anon JWT key** from `db:status` for `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- **Tests harness:** `.env.local` is loaded with Node 22's `process.loadEnvFile` (no extra library); tests run fully parallel with 4 workers; traces kept on failure; test display names are `<name> <8-char id>` so they stay unique.

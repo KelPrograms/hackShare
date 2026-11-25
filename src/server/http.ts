@@ -1,3 +1,4 @@
+import 'server-only'
 import { ERROR_STATUS, type ApiErrorBody, type ErrorCode } from '@/shared/api/core'
 
 /** An expected failure with a known code; route() turns it into `{ error: { code, message } }`. */

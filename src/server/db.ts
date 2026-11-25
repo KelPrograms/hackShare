@@ -1,3 +1,4 @@
+import 'server-only'
 import postgres from 'postgres'
 
 // One postgres.js client for the whole server. This connection is the `postgres` superuser and bypasses

@@ -35,3 +35,121 @@ insert into public.hackathons (name, starts_on, ends_on, location, url, max_team
   ('Prairie Build Weekend',  current_date + 60,  current_date + 61,  'Calgary, AB',   null,                      4),
   ('HackMontréal',           current_date + 75,  current_date + 77,  'Montréal, QC',  null,                      4),
   ('Atlantic Hack Sprint',   current_date + 90,  current_date + 92,  'Halifax, NS',   null,                      5);
+
+-- ---------------------------------------------------------------------------
+-- F1: demo users and profiles
+-- ---------------------------------------------------------------------------
+-- 19 people: the demo account plus 18 students. Every password is `demo-password`.
+-- Ids are fixed (...0000 = demo, ...0001 = Amira, ...) so later seed sections can refer to people by id.
+
+create temp table seed_people (
+  id uuid primary key,
+  email text not null,
+  display_name text not null,
+  school text,
+  github_url text,
+  bio text,
+  skills text[] not null
+);
+
+insert into seed_people (id, email, display_name, school, github_url, bio, skills) values
+  ('00000000-0000-4000-8000-000000000000', 'demo@teamfinder.dev', 'Alex Rivera', 'Western University',
+   'https://github.com/alex-rivera-demo', 'Full-stack student who loves shipping a demo by Sunday morning.',
+   array['React', 'TypeScript', 'Next.js', 'Node']),
+  ('00000000-0000-4000-8000-000000000001', 'amira@demo.teamfinder.dev', 'Amira Khalil', 'University of Waterloo',
+   'https://github.com/amira-khalil-demo', 'Backend person. APIs, databases, and keeping the deploy green.',
+   array['Node', 'Postgres', 'Docker']),
+  ('00000000-0000-4000-8000-000000000002', 'ben@demo.teamfinder.dev', 'Ben Okafor', 'Western University',
+   null, 'First hackathon! Learning Python and happy to help wherever.',
+   array['Python', 'Pandas']),
+  ('00000000-0000-4000-8000-000000000003', 'chloe@demo.teamfinder.dev', 'Chloé Tremblay', 'McGill University',
+   'https://github.com/chloe-tremblay-demo', 'Frontend dev with a designer''s eye.',
+   array['React', 'TypeScript', 'CSS', 'Figma']),
+  ('00000000-0000-4000-8000-000000000004', 'daniel@demo.teamfinder.dev', 'Daniel Park', 'University of Toronto',
+   'https://github.com/daniel-park-demo', 'Go and cloud infrastructure.',
+   array['Go', 'Kubernetes', 'AWS', 'Docker']),
+  ('00000000-0000-4000-8000-000000000005', 'emma@demo.teamfinder.dev', 'Emma Wilson', 'OCAD University',
+   null, 'Product designer. I run quick user interviews and turn them into prototypes.',
+   array['Figma', 'UX Research', 'Prototyping']),
+  ('00000000-0000-4000-8000-000000000006', 'farhan@demo.teamfinder.dev', 'Farhan Ahmed', 'University of Waterloo',
+   'https://github.com/farhan-ahmed-demo', 'ML student, mostly NLP.',
+   array['Python', 'PyTorch', 'Pandas', 'NLP']),
+  ('00000000-0000-4000-8000-000000000007', 'grace@demo.teamfinder.dev', 'Grace Liu', 'University of British Columbia',
+   'https://github.com/grace-liu-demo', 'iOS developer who also sketches the UI.',
+   array['Swift', 'iOS', 'Figma']),
+  ('00000000-0000-4000-8000-000000000008', 'hugo@demo.teamfinder.dev', 'Hugo Martin', 'Université de Montréal',
+   null, 'Android and Java backend.',
+   array['Java', 'Kotlin', 'Android']),
+  ('00000000-0000-4000-8000-000000000009', 'isla@demo.teamfinder.dev', 'Isla MacDonald', 'Dalhousie University',
+   null, 'Accessible, good-looking interfaces.',
+   array['Vue', 'CSS', 'Accessibility', 'UI Design']),
+  ('00000000-0000-4000-8000-000000000010', 'jamal@demo.teamfinder.dev', 'Jamal Wright', 'Western University',
+   'https://github.com/jamal-wright-demo', 'GraphQL fan. Happy on either side of the API.',
+   array['Node', 'GraphQL', 'Postgres', 'React', 'TypeScript']),
+  ('00000000-0000-4000-8000-000000000011', 'kenji@demo.teamfinder.dev', 'Kenji Sato', 'University of Toronto',
+   'https://github.com/kenji-sato-demo', 'Systems programming in Rust and Go.',
+   array['Rust', 'Go', 'Linux']),
+  ('00000000-0000-4000-8000-000000000012', 'lena@demo.teamfinder.dev', 'Lena Novak', 'McMaster University',
+   null, 'Computer vision research assistant.',
+   array['Python', 'TensorFlow', 'Computer Vision']),
+  ('00000000-0000-4000-8000-000000000013', 'mateo@demo.teamfinder.dev', 'Mateo García', 'University of Calgary',
+   'https://github.com/mateo-garcia-demo', 'Cross-platform mobile apps.',
+   array['React Native', 'Flutter', 'TypeScript']),
+  ('00000000-0000-4000-8000-000000000014', 'nora@demo.teamfinder.dev', 'Nora Haddad', 'Western University',
+   null, 'Data analyst: SQL, dashboards, and telling the story behind the numbers.',
+   array['SQL Analytics', 'Pandas', 'Postgres']),
+  ('00000000-0000-4000-8000-000000000015', 'omar@demo.teamfinder.dev', 'Omar Siddiqui', 'University of Waterloo',
+   'https://github.com/omar-siddiqui-demo', 'DevOps: pipelines, containers, cloud.',
+   array['Docker', 'Terraform', 'AWS', 'CI/CD', 'Linux']),
+  ('00000000-0000-4000-8000-000000000016', 'priya@demo.teamfinder.dev', 'Priya Patel', 'University of Toronto',
+   'https://github.com/priya-patel-demo', 'Three-time hackathon winner. Next.js all the way.',
+   array['Next.js', 'React', 'Tailwind CSS', 'Node', 'Postgres', 'Figma']),
+  ('00000000-0000-4000-8000-000000000017', 'quinn@demo.teamfinder.dev', 'Quinn Taylor', 'Emily Carr University',
+   null, 'Illustrator and UI designer.',
+   array['Illustration', 'UI Design']),
+  ('00000000-0000-4000-8000-000000000018', 'sofia@demo.teamfinder.dev', 'Sofia Rossi', 'Western University',
+   'https://github.com/sofia-rossi-demo', 'Python backends and tidy CI.',
+   array['Python', 'Postgres', 'Docker', 'CI/CD']);
+
+-- Supabase Auth reads these rows directly. Email is pre-confirmed, and the token columns must be ''
+-- (not null) or sign-in fails.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token
+)
+select
+  '00000000-0000-0000-0000-000000000000', p.id, 'authenticated', 'authenticated', p.email,
+  extensions.crypt('demo-password', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now(),
+  '', '', '', '', '', '', '', ''
+from seed_people p;
+
+-- Each email sign-in needs an identity row (provider 'email', provider_id = user id).
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select
+  p.id::text, p.id,
+  jsonb_build_object('sub', p.id::text, 'email', p.email, 'email_verified', true, 'phone_verified', false),
+  'email', now(), now(), now()
+from seed_people p;
+
+insert into public.profiles (id, display_name, school, github_url, bio)
+select id, display_name, school, github_url, bio from seed_people;
+
+insert into public.profile_skills (profile_id, skill_id)
+select p.id, s.id
+from seed_people p
+cross join lateral unnest(p.skills) as skill_name
+join public.skills s on s.name = skill_name;
+
+-- Fail the reset loudly if a skill name above is misspelled (it would silently be skipped otherwise).
+do $$
+begin
+  if exists (
+    select 1 from seed_people p cross join lateral unnest(p.skills) as skill_name
+    where not exists (select 1 from public.skills s where s.name = skill_name)
+  ) then
+    raise exception 'seed: unknown skill name in seed_people';
+  end if;
+end $$;

@@ -32,4 +32,13 @@ One line per decision, with the reason. Only the orchestrator edits this file; w
 - **`src/proxy.ts` only refreshes the sign-in cookie** (and skips requests without one). It doesn't protect pages; each signed-in page calls `getCurrentUser()` and redirects itself.
 - **`server-only` installed** (orchestrator): server files import it so a browser component that accidentally imports `src/server` fails loudly instead of shipping database code to the browser.
 - **`.env.local` uses the legacy anon JWT key** from `db:status` for `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+### Feature 1 (sign-in and profiles)
+- **Seeded users have fixed ids:** demo user `00000000-0000-4000-8000-000000000000` ("Alex Rivera": React, TypeScript, Next.js, Node); students `…0001` to `…0018` (Amira Khalil `…0001`: Node, Postgres, Docker; Ben Okafor `…0002`: Python, Pandas). Emails `<first>@demo.teamfinder.dev`, password `demo-password`. Fixed ids keep later seed sections (teams, requests, chat) readable.
+- **Seed users are inserted straight into `auth.users` + `auth.identities`** with bcrypt passwords and confirmed emails, so normal password sign-in works for them.
+- **The seed script fails the reset if a skill name is misspelled**, so a typo can't silently drop a skill.
+- **`profiles` has database check constraints mirroring the zod limits** as a safety net, plus `updated_at`; RLS on, no policies.
+- **Ben has Python + Pandas**, two skills, to meet the 2–6 rule; the matching tests create their own users, so this doesn't change them.
+- **Profile form contract:** empty optional text and URL fields are saved as `null`; URLs must start with `http://` or `https://`; unknown skill ids (even ones too big for the column) are 400 `invalid`, never 500.
+- **UI test ids beyond the plan** (frontend, agreed with tests): `/signup` reuses `signin-email`/`signin-password` with `signup-submit`; skill search results are `skill-option`, chosen skills `skill-chip`; profile page `profile-name` and `profile-skill`; nav shows `nav-user`; form errors `form-error` (role=alert). `/u/[id]` requires sign-in.
+- **Playwright waits on `/api/health`, not the home page** (tests worker, F1), so one broken page doesn't stop the API tests from running.
 - **Tests harness:** `.env.local` is loaded with Node 22's `process.loadEnvFile` (no extra library); tests run fully parallel with 4 workers; traces kept on failure; test display names are `<name> <8-char id>` so they stay unique.

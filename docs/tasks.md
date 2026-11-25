@@ -1,0 +1,43 @@
+# Tasks
+
+Status: todo · in progress · done · blocked. Only the orchestrator edits this file.
+
+| ID | Task | Owner | Depends on | Status | Attempts | Commit | Note |
+|----|------|-------|------------|--------|----------|--------|------|
+| S1 | Disk check and Next.js scaffold | orchestrator | — | done | 1 | initial | Next.js 16.4.6; C: had 4.96 GB free at the check |
+| S2 | Supabase, Playwright browsers, npm scripts | orchestrator | S1 | done | 1 | initial | config is supabase/config.jsonc |
+| S3 | Shared instructions, permissions, docs | orchestrator | S2 | done | 1 | initial | CLAUDE.md and settings.json copied from plan Appendices A and B |
+| S4 | Initial commit on main | orchestrator | S3 | done | 1 | initial | |
+| S5 | Owner start-up checklist | owner + orchestrator | S4 | todo | 0 | | |
+| F0.1 | Server core, auth helper, base schema and seed | backend | S5 | todo | 0 | | |
+| F0.2 | Playwright setup and test helpers | tests | S5 | todo | 0 | | parallel with F0.1; tests worker creates build/teamfinder first |
+| F1.1 | Profiles contract, migration, seed users | backend | F0 | todo | 0 | | |
+| F1.2 | Profile API tests | tests | F1.1 | todo | 0 | | |
+| F1.3 | Profile server code and routes | backend | F1.1 | todo | 0 | | |
+| F1.4 | Sign-in and profile pages | frontend | F1.1 | todo | 0 | | |
+| F1.5 | Sign-in and profile end-to-end tests | tests | F1.1; passes after F1.3, F1.4 | todo | 0 | | |
+| F2.1 | Hackathons contract and migration | backend | F1 | todo | 0 | | |
+| F2.2 | Hackathon API tests | tests | F2.1 | todo | 0 | | |
+| F2.3 | Hackathon server code and routes | backend | F2.1 | todo | 0 | | |
+| F2.4 | Hackathon pages | frontend | F2.1 | todo | 0 | | |
+| F2.5 | Hackathon end-to-end test | tests | F2.1; passes after F2.3, F2.4 | todo | 0 | | |
+| F3.1 | Teams contract, migration, seed | backend | F2 | todo | 0 | | |
+| F3.2 | Team API tests | tests | F3.1 | todo | 0 | | |
+| F3.3 | Team server code and routes | backend | F3.1 | todo | 0 | | |
+| F3.4 | Team pages and inbox | frontend | F3.1 | todo | 0 | | |
+| F3.5 | Team end-to-end tests | tests | F3.1; passes after F3.3, F3.4 | todo | 0 | | |
+| F4.1 | Matching contract | backend | F3 | todo | 0 | | |
+| F4.2 | Matching API tests | tests | F4.1 | todo | 0 | | |
+| F4.3 | Matching query and route | backend | F4.1 | todo | 0 | | |
+| F4.4 | Suggestions panel | frontend | F4.1 | todo | 0 | | |
+| F4.5 | Matching end-to-end test | tests | F4.1; passes after F4.3, F4.4 | todo | 0 | | |
+| F5.1 | Chat contract, migration, RLS, seed | backend | F4 | todo | 0 | | |
+| F5.2 | Chat API and SQL tests | tests | F5.1 | todo | 0 | | |
+| F5.3 | Chat server code and routes | backend | F5.1 | todo | 0 | | |
+| F5.4 | Chat screen | frontend | F5.1 | todo | 0 | | |
+| F5.5 | Chat end-to-end tests | tests | F5.1; passes after F5.3, F5.4 | todo | 0 | | |
+| R1 | README | orchestrator | F5 | todo | 0 | | |
+| Q1 | Full suite and CodeRabbit round 1 | tests | R1 | todo | 0 | | |
+| Q2 | Triage and fixes | orchestrator (triage), file owners (fix) | Q1 | todo | 0 | | fix tasks added as Q2.1, Q2.2, … |
+| Q3 | CodeRabbit round 2 | tests → orchestrator | Q2 | todo | 0 | | last round |
+| Z1 | Stop and report | orchestrator | Q3 (or Q1 if round 1 had nothing to fix) | todo | 0 | | |

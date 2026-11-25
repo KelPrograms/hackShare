@@ -1,0 +1,2 @@
+-- Seed data loaded by `npm run db:reset` after the migrations run.
+-- Owned by the backend worker; filled in feature by feature (see the plan).

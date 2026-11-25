@@ -11,10 +11,10 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | S5 | Owner start-up checklist | owner + orchestrator | S4 | done | 1 | | all three workers joined and posted ready |
 | F0.1 | Server core, auth helper, base schema and seed | backend | S5 | done | 1 | 4b8650e | |
 | F0.2 | Playwright setup and test helpers | tests | S5 | done | 1 | 4b8650e | 3 API tests pass |
-| F1.1 | Profiles contract, migration, seed users | backend | F0 | in progress | 1 | | verified (19 profiles, sign-in works); committing |
-| F1.2 | Profile API tests | tests | F1.1 | in progress | 1 | | written; failing until F1.3 as expected |
-| F1.3 | Profile server code and routes | backend | F1.1 | todo | 0 | | queued with backend right after F1.1 |
-| F1.4 | Sign-in and profile pages | frontend | F1.1 | in progress | 1 | | started from the contract |
+| F1.1 | Profiles contract, migration, seed users | backend | F0 | done | 1 | 05df74f | |
+| F1.2 | Profile API tests | tests | F1.1 | in progress | 1 | | 5/5 passed before the disk-full pause; re-run + commit on resume |
+| F1.3 | Profile server code and routes | backend | F1.1 | in progress | 1 | | done; awaiting commit (paused: disk full, resumed after restart) |
+| F1.4 | Sign-in and profile pages | frontend | F1.1 | in progress | 1 | | typecheck clean, browser smoke passed; waiting on F1.5 |
 | F1.5 | Sign-in and profile end-to-end tests | tests | F1.1; passes after F1.3, F1.4 | in progress | 1 | | written; failing until F1.3 and F1.4 |
 | F2.1 | Hackathons contract and migration | backend | F1 | todo | 0 | | |
 | F2.2 | Hackathon API tests | tests | F2.1 | todo | 0 | | |

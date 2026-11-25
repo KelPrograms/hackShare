@@ -19,12 +19,14 @@ export default defineConfig({
   },
   projects: [
     { name: 'api', testDir: './tests/api' },
-    { name: 'e2e', testDir: './tests/e2e', use: { ...devices['Desktop Chrome'] } },
+    // Browsers are memory-hungry; 2 parallel e2e workers keeps the machine responsive (decisions.md).
+    { name: 'e2e', testDir: './tests/e2e', workers: 2, use: { ...devices['Desktop Chrome'] } },
   ],
   // The dev server normally already runs in pane 5; reuse it rather than starting a second one.
+  // Readiness is probed on /api/health so one broken page doesn't make Playwright think the server is down.
   webServer: {
     command: 'npm run dev',
-    url: baseURL,
+    url: `${baseURL}/api/health`,
     reuseExistingServer: true,
     timeout: 120_000,
   },

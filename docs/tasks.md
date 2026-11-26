@@ -22,14 +22,14 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | F2.4 | Hackathon pages | frontend | F2.1 | done | 1 | 06f392e | |
 | F2.5 | Hackathon end-to-end test | tests | F2.1; passes after F2.3, F2.4 | done | 1 | 06f392e | full suite 17 passed (once blocked by a looping dev server in pane 5; owner closed it) |
 | F3.1 | Teams contract, migration, seed | backend | F2 | done | 1 | 6b87083 | 6 teams, 12 members, 9 open slots, 5 pending + 1 declined |
-| F3.2 | Team API tests | tests | F3.1 | in progress | 1 | | 15/15 pass; committing with F3.3 |
-| F3.3 | Team server code and routes | backend | F3.1 | in progress | 1 | | verified by F3.2; committing |
-| F3.4 | Team pages and inbox | frontend | F3.1 | in progress | 1 | | e2e 4/4; committing with F3.5 |
-| F3.5 | Team end-to-end tests | tests | F3.1; passes after F3.3, F3.4 | in progress | 1 | | full suite 33/33; committing |
-| F4.1 | Matching contract | backend | F3 | todo | 0 | | |
+| F3.2 | Team API tests | tests | F3.1 | done | 1 | d5693fa | 15/15 incl. both race tests |
+| F3.3 | Team server code and routes | backend | F3.1 | done | 1 | d5693fa | |
+| F3.4 | Team pages and inbox | frontend | F3.1 | done | 1 | 3924d8d | |
+| F3.5 | Team end-to-end tests | tests | F3.1; passes after F3.3, F3.4 | done | 1 | 3924d8d | full suite 33/33 |
+| F4.1 | Matching contract | backend | F3 | in progress | 1 | | done; tests worker commits it |
 | F4.2 | Matching API tests | tests | F4.1 | todo | 0 | | |
-| F4.3 | Matching query and route | backend | F4.1 | todo | 0 | | |
-| F4.4 | Suggestions panel | frontend | F4.1 | todo | 0 | | |
+| F4.3 | Matching query and route | backend | F4.1 | in progress | 1 | | code done, psql-checked; waiting on F4.2 run |
+| F4.4 | Suggestions panel | frontend | F4.1 | in progress | 1 | | done, typecheck clean (self-started); waiting on F4.5 |
 | F4.5 | Matching end-to-end test | tests | F4.1; passes after F4.3, F4.4 | todo | 0 | | |
 | F5.1 | Chat contract, migration, RLS, seed | backend | F4 | todo | 0 | | |
 | F5.2 | Chat API and SQL tests | tests | F5.1 | todo | 0 | | |

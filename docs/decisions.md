@@ -33,6 +33,16 @@ One line per decision, with the reason. Only the orchestrator edits this file; w
 - **Attendee count and toggle are one client component** (`AttendButton`), so the count updates without a reload; the toggle uses `aria-pressed`. Sign-in and "Try as demo user" now land on `/hackathons`.
 - **Tests reserve hackathons for exact counts:** only the e2e test attends Hack Western; only the API attend/leave test uses Prairie Build Weekend; later API tests (teams, matching, chat) use Maple Hacks, Pacific Code Jam, HackMontréal and Atlantic Hack Sprint (`tests/helpers/hackathons.ts`).
 - **Hackathon dates are `YYYY-MM-DD` strings**; lists are ordered by start date, then name; attendees by display name. All hackathon routes need sign-in; an unknown or malformed id → 404. Attending twice and leaving when not attending are both 200 no-ops.
+- **Dev-server reload loop (intermittent):** once, the long-running dev server got stuck reloading every ~1.5 s, which made every browser test time out. The owner closed that pane; fresh servers were fine. If e2e times out in sign-in, look for repeating `[Fast Refresh] rebuilding` in the browser console and restart the server.
+- **Known warning, not fixed yet:** the dev log reports `Date.now()` used while prerendering `/hackathons` (from supabase-js inside the session read, not our code). Non-blocking; to revisit in the CodeRabbit phase.
+
+### Feature 3 (teams, requests, invites)
+- **Inbox:** `incoming` = pending items waiting on my decision (requests to teams I own + invites to me), newest first. `outgoing` = items I started (my requests + invites my teams sent), any status, pending first then newest.
+- **Deleting a team is a soft delete** (`teams.deleted_at`): the team 404s afterwards, members are freed, pending items become `cancelled` but keep the team's name so they still show in the candidate's outgoing list.
+- **Error codes:** on a team at that hackathon → `on_team_for_hackathon` (create/request/invite); already a member of this team, or the accept hits the one-team-per-hackathon index → `already_on_team`; role not open → `role_filled`; full → `team_full`; unknown role id → 400 `invalid`; no profile → `profile_required`; not attending → `not_attending`; deciding a non-pending item → `not_pending`.
+- **Who decides:** requests are accepted/declined by the owner, invites by the candidate; requests are cancelled by the candidate, invites by the owner; anyone else → 403.
+- **Creating a team cancels the owner's other pending items at that hackathon** (one team per hackathon). Open roles may repeat (`[2,2]` = two Backend slots), max 7. Leaving: not a member or the owner → 403.
+- **Seed teams:** 4 at Hack Western (the demo user owns one), 1 at Maple Hacks (it invites the demo user), 1 at Prairie Build Weekend. Seeded teams don't change attendee counts.
 - **The dev server in pane 5 stays off** to save memory; Playwright's `webServer` (`reuseExistingServer: true`) starts it for each test run.
 - **Playwright end-to-end tests run with 2 workers** (API tests keep 4) to keep browser memory down on this 12 GB machine.
 - **End-to-end tests allow 60 s per test and 10 s per assertion** (tests worker), because the dev server compiles each page on first visit and was slow after the restart. No assertion was removed or loosened; signed-out redirect tests wait for the URL.

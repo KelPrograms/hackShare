@@ -19,11 +19,11 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | F2.1 | Hackathons contract and migration | backend | F1 | done | 1 | fe91ec7 | attendance 35 rows, Hack Western 15 |
 | F2.2 | Hackathon API tests | tests | F2.1 | done | 1 | 8f40803 | 5 passed |
 | F2.3 | Hackathon server code and routes | backend | F2.1 | done | 1 | 8f40803 | |
-| F2.4 | Hackathon pages | frontend | F2.1 | in progress | 1 | | done, typecheck clean; waiting on F2.5 |
-| F2.5 | Hackathon end-to-end test | tests | F2.1; passes after F2.3, F2.4 | in progress | 1 | | written; blocked: dev server in pane 5 stuck in a reload loop |
-| F3.1 | Teams contract, migration, seed | backend | F2 | todo | 0 | | |
+| F2.4 | Hackathon pages | frontend | F2.1 | done | 1 | 06f392e | |
+| F2.5 | Hackathon end-to-end test | tests | F2.1; passes after F2.3, F2.4 | done | 1 | 06f392e | full suite 17 passed (once blocked by a looping dev server in pane 5; owner closed it) |
+| F3.1 | Teams contract, migration, seed | backend | F2 | in progress | 1 | | done (6 teams, 12 members, 9 open slots, 5 pending + 1 declined); committing |
 | F3.2 | Team API tests | tests | F3.1 | todo | 0 | | |
-| F3.3 | Team server code and routes | backend | F3.1 | todo | 0 | | |
+| F3.3 | Team server code and routes | backend | F3.1 | in progress | 1 | | |
 | F3.4 | Team pages and inbox | frontend | F3.1 | todo | 0 | | |
 | F3.5 | Team end-to-end tests | tests | F3.1; passes after F3.3, F3.4 | todo | 0 | | |
 | F4.1 | Matching contract | backend | F3 | todo | 0 | | |

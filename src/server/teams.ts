@@ -2,6 +2,7 @@ import 'server-only'
 import { z } from 'zod'
 import type postgres from 'postgres'
 import type { Team, TeamData, TeamMember, TeamSummary, TeamUpdateData } from '@/shared/api/teams'
+import { createTeamRoom } from './chat'
 import { isUniqueViolation, sql, transaction, type Tx } from './db'
 import { ApiError } from './http'
 import { getPendingWithTeam } from './joinRequests'
@@ -86,6 +87,7 @@ export async function createTeam(userId: string, input: TeamData): Promise<Team>
         insert into team_members (team_id, profile_id, role_id, hackathon_id)
         values (${team.id}, ${userId}, ${input.ownerRoleId}, ${input.hackathonId})`
       await insertOpenRoles(tx, team.id, input.openRoleIds)
+      await createTeamRoom(tx, team.id)
       // Starting a team is joining one: the owner's other pending items at this hackathon end.
       await cancelPendingAtHackathon(tx, userId, input.hackathonId)
       return team.id

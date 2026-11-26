@@ -27,6 +27,19 @@ export async function parseBody<T>(req: Request, schema: z.ZodType<T>): Promise<
   return parseWith(schema, body)
 }
 
+/** Like parseBody, but an empty body counts as {} (for POSTs whose fields are all optional). */
+export async function parseOptionalBody<T>(req: Request, schema: z.ZodType<T>): Promise<T> {
+  const text = await req.text()
+  if (text.trim() === '') return parseWith(schema, {})
+  let body: unknown
+  try {
+    body = JSON.parse(text)
+  } catch {
+    throw new ApiError('invalid', 'Request body must be valid JSON')
+  }
+  return parseWith(schema, body)
+}
+
 /** Validates the URL query string (all values arrive as strings; use z.coerce for numbers). */
 export function parseQuery<T>(req: Request, schema: z.ZodType<T>): T {
   const params = Object.fromEntries(new URL(req.url).searchParams.entries())

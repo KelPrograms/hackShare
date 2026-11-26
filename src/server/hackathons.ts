@@ -1,8 +1,9 @@
 import 'server-only'
 import { z } from 'zod'
 import type { Hackathon, HackathonDetail } from '@/shared/api/hackathons'
-import { sql } from './db'
+import { sql, transaction } from './db'
 import { ApiError } from './http'
+import { cancelPendingAtHackathon } from './teamRules'
 
 const isUuid = (id: string) => z.uuid().safeParse(id).success
 
@@ -34,16 +35,17 @@ async function getHackathonSummary(id: string, viewerId: string): Promise<Hackat
 export async function getHackathon(id: string, viewerId: string): Promise<HackathonDetail | null> {
   const hackathon = await getHackathonSummary(id, viewerId)
   if (!hackathon) return null
-  // onTeam stays false until Feature 3 adds team_members.
   const attendees = await sql<HackathonDetail['attendees']>`
-    select p.id, p.display_name, false as on_team
+    select p.id, p.display_name,
+      exists (select 1 from team_members m where m.profile_id = p.id and m.hackathon_id = a.hackathon_id) as on_team
     from attendance a join profiles p on p.id = a.profile_id
     where a.hackathon_id = ${id}
     order by p.display_name, p.id`
   return { ...hackathon, attendees }
 }
 
-async function requireHackathonExists(id: string): Promise<void> {
+/** 404 not_found for an unknown or malformed hackathon id. */
+export async function requireHackathonExists(id: string): Promise<void> {
   if (!isUuid(id)) throw new ApiError('not_found', 'Hackathon not found')
   const [row] = await sql`select 1 from hackathons where id = ${id}`
   if (!row) throw new ApiError('not_found', 'Hackathon not found')
@@ -61,12 +63,18 @@ export async function attendHackathon(hackathonId: string, userId: string): Prom
   return (await getHackathonSummary(hackathonId, userId)) as Hackathon
 }
 
-/** Stops attending. Leaving when not attending is a no-op. */
+/** Stops attending. Leaving when not attending is a no-op. Refused while on a team there. */
 export async function leaveHackathon(hackathonId: string, userId: string): Promise<Hackathon> {
   await requireHackathonExists(hackathonId)
-  await sql.begin(async (tx) => {
-    // F3.3 adds here, in this transaction: refuse with on_team_for_hackathon when the user is on a team
-    // for this hackathon, and cancel their pending requests and invites for it.
+  await transaction(async (tx) => {
+    // Lock the attendance row first (same order as accept), so a concurrent accept can't slip in between.
+    await tx`select 1 from attendance where profile_id = ${userId} and hackathon_id = ${hackathonId} for update`
+    const [member] = await tx`
+      select 1 from team_members where profile_id = ${userId} and hackathon_id = ${hackathonId}`
+    if (member) {
+      throw new ApiError('on_team_for_hackathon', 'Leave your team for this hackathon before you stop attending')
+    }
+    await cancelPendingAtHackathon(tx, userId, hackathonId)
     await tx`delete from attendance where profile_id = ${userId} and hackathon_id = ${hackathonId}`
   })
   return (await getHackathonSummary(hackathonId, userId)) as Hackathon

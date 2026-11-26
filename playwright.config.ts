@@ -18,7 +18,10 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'api', testDir: './tests/api' },
+    // No traces for API tests: failure messages already carry the response body, and two workers running
+    // API tests at once would otherwise fight over trace files in test-results/.
+    // 60 s per test: the multi-user scenarios make dozens of requests to a dev server that compiles on demand.
+    { name: 'api', testDir: './tests/api', timeout: 60_000, use: { trace: 'off' } },
     // Browsers are memory-hungry; one e2e worker at a time keeps the machine responsive (decisions.md).
     // The dev server compiles pages on demand, so browser tests get more time than the 30 s / 5 s defaults.
     {

@@ -24,3 +24,25 @@ const globalForDb = globalThis as unknown as { __teamfinderSql?: postgres.Sql }
 export const sql: postgres.Sql = globalForDb.__teamfinderSql ?? createClient()
 
 if (process.env.NODE_ENV !== 'production') globalForDb.__teamfinderSql = sql
+
+export type Tx = postgres.TransactionSql
+
+/**
+ * Runs fn in one transaction (sql.begin). If Postgres aborts it with a deadlock or serialization failure,
+ * the whole transaction is retried (up to 3 tries), so it ends with a normal business error, never a 500.
+ */
+export async function transaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return (await sql.begin(fn)) as T
+    } catch (error) {
+      const retryable = error instanceof postgres.PostgresError && (error.code === '40P01' || error.code === '40001')
+      if (!retryable || attempt >= 3) throw error
+    }
+  }
+}
+
+/** True when error is a unique-constraint violation of the named constraint or index. */
+export function isUniqueViolation(error: unknown, constraint: string): boolean {
+  return error instanceof postgres.PostgresError && error.code === '23505' && error.constraint_name === constraint
+}

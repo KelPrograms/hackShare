@@ -29,12 +29,12 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | F4.1 | Matching contract | backend | F3 | done | 1 | 7888189 | |
 | F4.2 | Matching API tests | tests | F4.1 | done | 1 | ad00581 | 6 passed (×2) |
 | F4.3 | Matching query and route | backend | F4.1 | done | 1 | ad00581 | |
-| F4.4 | Suggestions panel | frontend | F4.1 | in progress | 1 | | done, typecheck clean (self-started); waiting on F4.5 |
-| F4.5 | Matching end-to-end test | tests | F4.1; passes after F4.3, F4.4 | in progress | 1 | | tests/e2e/matching.spec.ts being written |
-| F5.1 | Chat contract, migration, RLS, seed | backend | F4 | todo | 0 | | |
+| F4.4 | Suggestions panel | frontend | F4.1 | done | 1 | 59ea574 | self-started |
+| F4.5 | Matching end-to-end test | tests | F4.1; passes after F4.3, F4.4 | done | 1 | 59ea574 | full suite 40/40 |
+| F5.1 | Chat contract, migration, RLS, seed | backend | F4 | in progress | 1 | | done (7 rooms, 16 messages; RLS checked per role); tests worker commits after pgTAP |
 | F5.2 | Chat API and SQL tests | tests | F5.1 | todo | 0 | | |
-| F5.3 | Chat server code and routes | backend | F5.1 | todo | 0 | | |
-| F5.4 | Chat screen | frontend | F5.1 | todo | 0 | | |
+| F5.3 | Chat server code and routes | backend | F5.1 | in progress | 1 | | code done, psql-checked; waiting on F5.2 run |
+| F5.4 | Chat screen | frontend | F5.1 | in progress | 1 | | done, typecheck clean; waiting on F5.5 (first real Realtime test) |
 | F5.5 | Chat end-to-end tests | tests | F5.1; passes after F5.3, F5.4 | todo | 0 | | |
 | R1 | README | orchestrator | F5 | todo | 0 | | |
 | Q1 | Full suite and CodeRabbit round 1 | tests | R1 | todo | 0 | | |

@@ -267,3 +267,54 @@ begin
     raise exception 'seed: teams section is incomplete (a team, person or role name is misspelled?)';
   end if;
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- F5: chat rooms, messages, read markers
+-- ---------------------------------------------------------------------------
+-- Every team has a team room (id 00000000-0000-4000-b000-<t>). The demo user also has a direct room with
+-- Amira, who requested to join Sunday Shippers (id 00000000-0000-4000-b000-000000000101).
+-- Messages are inserted oldest first so ids follow time.
+
+insert into public.chat_rooms (id, kind, team_id, created_at)
+select format('00000000-0000-4000-b000-%s', lpad(s.t::text, 12, '0'))::uuid, 'team', pg_temp.team(s.t),
+  now() - interval '3 days'
+from seed_teams s;
+
+insert into public.chat_rooms (id, kind, team_id, candidate_id, created_at)
+values ('00000000-0000-4000-b000-000000000101', 'direct', pg_temp.team(1), pg_temp.person(1), now() - interval '5 hours');
+
+insert into public.messages (room_id, sender_id, body, created_at)
+select m.room_id::uuid, pg_temp.person(m.n), m.body, now() - m.ago
+from (values
+  ('00000000-0000-4000-b000-000000000001', 0, 'Team room is up! Welcome Chloé 👋', interval '2 days 3 hours'),
+  ('00000000-0000-4000-b000-000000000001', 3, 'Thanks Alex! Excited for Hack Western.', interval '2 days 2 hours 50 minutes'),
+  ('00000000-0000-4000-b000-000000000001', 0, 'Idea: a study-group planner for first-years. Pick courses, get matched into groups.', interval '2 days 2 hours 40 minutes'),
+  ('00000000-0000-4000-b000-000000000001', 3, 'Love it. I can do the calendar view in React.', interval '2 days 2 hours 30 minutes'),
+  ('00000000-0000-4000-b000-000000000001', 0, 'Great. I''ll set up Next.js and the API routes.', interval '2 days 2 hours'),
+  ('00000000-0000-4000-b000-000000000001', 3, 'We still need a backend person and a designer.', interval '2 days 1 hour'),
+  ('00000000-0000-4000-b000-000000000001', 0, 'Posted both roles. Amira and Emma already asked to join.', interval '1 day 5 hours'),
+  ('00000000-0000-4000-b000-000000000001', 3, 'Amira looks great for Postgres. Emma''s prototypes are 🔥', interval '1 day 4 hours'),
+  ('00000000-0000-4000-b000-000000000001', 0, 'Agreed. I''ll message Amira first.', interval '1 day 3 hours'),
+  ('00000000-0000-4000-b000-000000000001', 3, 'Should we meet Friday at 6 before opening ceremony?', interval '20 hours'),
+  ('00000000-0000-4000-b000-000000000001', 3, 'I can book a room in the library.', interval '3 hours'),
+  ('00000000-0000-4000-b000-000000000001', 3, 'Booked: Weldon 2nd floor, 6pm.', interval '2 hours'),
+  ('00000000-0000-4000-b000-000000000101', 1, 'Hi Alex! I asked to join as Backend. Happy to own the database and API.', interval '4 hours 30 minutes'),
+  ('00000000-0000-4000-b000-000000000101', 0, 'Hey Amira, thanks! Have you used Postgres row-level security?', interval '4 hours'),
+  ('00000000-0000-4000-b000-000000000101', 1, 'Yes, on my last two projects. And I can set up Docker for local dev.', interval '3 hours 30 minutes'),
+  ('00000000-0000-4000-b000-000000000101', 1, 'Let me know if you want to chat before the weekend.', interval '1 hour')
+) as m(room_id, n, body, ago)
+order by m.ago desc;
+
+-- The demo user last read the team room before Chloé's last two messages and the direct room before Amira's last one,
+-- so both rooms show unread messages on first sign-in. Chloé is caught up.
+insert into public.room_reads (room_id, profile_id, last_read_at) values
+  ('00000000-0000-4000-b000-000000000001', pg_temp.person(0), now() - interval '4 hours'),
+  ('00000000-0000-4000-b000-000000000001', pg_temp.person(3), now() - interval '1 hour'),
+  ('00000000-0000-4000-b000-000000000101', pg_temp.person(0), now() - interval '2 hours');
+
+do $$
+begin
+  if (select count(*) from public.chat_rooms) <> 7 or (select count(*) from public.messages) <> 16 then
+    raise exception 'seed: chat section is incomplete';
+  end if;
+end $$;

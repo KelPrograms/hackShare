@@ -5,8 +5,10 @@ import { notFound, redirect } from 'next/navigation'
 import { getCurrentUser } from '@/server/auth'
 import { getTeam } from '@/server/teams'
 import { getInbox } from '@/server/joinRequests'
+import { suggestTeammates } from '@/server/matching'
 import type { Team } from '@/shared/api/teams'
 import { RequestRow } from '@/components/RequestRow'
+import { SuggestionList } from '@/components/SuggestionList'
 import { TeamActions } from '@/components/TeamActions'
 
 export const metadata: Metadata = { title: 'Team · Team Finder' }
@@ -83,34 +85,45 @@ async function TeamView({ params }: { params: Promise<{ id: string }> }) {
   )
 }
 
-/** Owner only: pending requests to decide, and invites the team has sent. */
+/** Owner only: pending requests to decide, invites the team has sent, and suggested teammates. */
 async function OwnerPanel({ team, viewerId }: { team: Team; viewerId: string }) {
-  const inbox = await getInbox(viewerId)
+  const [inbox, suggestions] = await Promise.all([getInbox(viewerId), suggestTeammates(team.id, viewerId)])
   const incoming = inbox.incoming.filter((r) => r.teamId === team.id)
   const invites = inbox.outgoing.filter((r) => r.teamId === team.id && r.direction === 'invite' && r.status === 'pending')
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Requests to join</h2>
-      {incoming.length === 0 ? (
-        <p className="text-sm text-zinc-500">No pending requests.</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {incoming.map((r) => (
-            <RequestRow key={r.id} item={r} side="incoming" testId="team-request" />
-          ))}
-        </ul>
-      )}
-      {invites.length > 0 && (
-        <>
-          <h3 className="font-medium">Invites sent</h3>
+    <>
+      <section className="flex flex-col gap-3" data-testid="suggestions">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">Suggested teammates</h2>
+          <p className="text-sm text-zinc-500">
+            Attendees on no team yet, ranked by how many of your open roles they cover, then by matching skills.
+          </p>
+        </div>
+        <SuggestionList teamId={team.id} suggestions={suggestions} />
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Requests to join</h2>
+        {incoming.length === 0 ? (
+          <p className="text-sm text-zinc-500">No pending requests.</p>
+        ) : (
           <ul className="flex flex-col gap-2">
-            {invites.map((r) => (
-              <RequestRow key={r.id} item={r} side="outgoing" testId="team-invite" />
+            {incoming.map((r) => (
+              <RequestRow key={r.id} item={r} side="incoming" testId="team-request" />
             ))}
           </ul>
-        </>
-      )}
-    </section>
+        )}
+        {invites.length > 0 && (
+          <>
+            <h3 className="font-medium">Invites sent</h3>
+            <ul className="flex flex-col gap-2">
+              {invites.map((r) => (
+                <RequestRow key={r.id} item={r} side="outgoing" testId="team-invite" />
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    </>
   )
 }

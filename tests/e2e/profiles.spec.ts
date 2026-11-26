@@ -57,8 +57,8 @@ test('demo user sign-in', async ({ page, request }) => {
 
 test('signed-out redirects', async ({ page }) => {
   // Signed-in-only pages send a signed-out visitor to /signin, never an error page.
-  // F3.5 adds /teams/new and /inbox; F5.5 adds /chat.
-  for (const path of ['/profile/edit']) {
+  // F5.5 adds /chat.
+  for (const path of ['/profile/edit', '/teams/new', '/inbox']) {
     await page.goto(path)
     // The redirect is streamed (HTTP 200, then a client-side replace after hydration), so wait for the navigation.
     await page.waitForURL(/\/signin(\?|$)/)

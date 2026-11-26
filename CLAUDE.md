@@ -42,6 +42,18 @@ Edit only files your role owns. Read anything. Need a change elsewhere? Ask in t
 - Only the orchestrator installs libraries. Ask in the channel.
 - Features run one at a time: the next feature starts only when every task of the current one is committed.
 
+## Working without the owner (protocol v2, 2026-11-26 — overrides anything above that conflicts)
+- **The owner is not in the loop.** Never ask them, never wait for them, never leave work that needs them (a keypress, a relay). Only the orchestrator's final report goes to them.
+- **Read everything addressed to you, fully.** Open each task with `a2a_task_query task_id:<id>` (the whole history, not the preview). Drain the channel from your cursor (`channel_read since_seq=<lastReadSeq+1>`, then `channel_ack`). Act on every question, heads-up or request; reply even if only "noted — doing X".
+- **Close the loop on tasks.** The receiver sets a task to `working` when starting and `completed` (with evidence: commands run + files) when done, or `input-required` with a one-line reason. Reply on the same task (`send_message` with `task_id`) instead of opening new ones. Open, unclosed tasks make wmux nag the owner.
+- **Before ending every turn:** `a2a_task_query` (status `submitted` and `input-required`) + `channel_unread`; handle all of it; only then go idle. Never leave text sitting in your prompt.
+- **Self-start.** When the orchestrator posts "Feature N started" in the channel, each worker takes its own tasks for that feature from the plan as soon as their dependency exists (normally the backend's contract post). No separate assignment needed.
+- **Hand off directly.** Tests → backend/frontend for failures (send_message to the owner pane), with a channel post so the orchestrator sees it.
+- **The tests worker commits on its own.** When a task's owner has posted its exact file list and that task's tests pass, commit exactly those files (plus `docs/tasks.md` / `docs/decisions.md` if modified) with the plan's message, then post the hash. The orchestrator only gates starting the next feature.
+- **Only the tests worker runs Playwright** (one shared dev server; parallel runs crash each other). Others verify with `npm run typecheck` / psql and ask the tests worker to run tests.
+- **After a restart:** re-read this file, `docs/tasks.md`, `docs/decisions.md`, your open tasks and the channel from your cursor, then resume where you were. Don't wait for a briefing.
+- **Orchestrator check-in every ~10 minutes:** reads all tasks and the channel, closes reports, updates `docs/tasks.md`/`docs/decisions.md`, starts the next feature when the current one is committed, and unsticks stalled workers.
+
 ## Autonomous run rules
 - The owner is not available. Don't ask them anything. Decide reasonably; post the decision in the channel.
 - Max 3 attempts per task, then the orchestrator marks it blocked with the reason; continue with tasks

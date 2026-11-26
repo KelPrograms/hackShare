@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getCurrentUser } from '@/server/auth'
 import { getMe } from '@/server/profiles'
+import { getInbox } from '@/server/joinRequests'
 import { SignOutButton } from './SignOutButton'
 
 /** The brand link alone; also the loading fallback while the signed-in part streams in. */
@@ -33,11 +34,20 @@ export async function NavBar() {
     )
   }
 
-  const { profile } = await getMe(user)
+  const [{ profile }, inbox] = await Promise.all([getMe(user), getInbox(user.id)])
+  const waiting = inbox.incoming.length // requests and invites waiting on my decision
   return (
     <NavShell>
       <Link href="/hackathons" className="nav-link">
         Hackathons
+      </Link>
+      <Link href="/inbox" className="nav-link" data-testid="nav-inbox">
+        Inbox
+        {waiting > 0 && (
+          <span data-testid="inbox-count" className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">
+            {waiting}
+          </span>
+        )}
       </Link>
       {profile ? (
         <Link href={`/u/${user.id}`} className="nav-link font-medium" data-testid="nav-user">

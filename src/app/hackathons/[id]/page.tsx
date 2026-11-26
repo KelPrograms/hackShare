@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getCurrentUser } from '@/server/auth'
 import { getHackathon } from '@/server/hackathons'
+import { listTeamsForHackathon } from '@/server/teams'
 import { AttendButton } from '@/components/AttendButton'
+import { TeamCard } from '@/components/TeamCard'
 import { formatDateRange } from '@/components/dates'
 
 export const metadata: Metadata = { title: 'Hackathon · Team Finder' }
@@ -25,7 +27,7 @@ export default function HackathonPage({ params }: PageProps<'/hackathons/[id]'>)
 async function HackathonView({ params }: { params: Promise<{ id: string }> }) {
   const [user, { id }] = await Promise.all([getCurrentUser(), params])
   if (!user) redirect('/signin')
-  const h = await getHackathon(id, user.id) // null for an unknown or malformed id
+  const [h, teams] = await Promise.all([getHackathon(id, user.id), listTeamsForHackathon(id)]) // null for an unknown or malformed id
   if (!h) notFound()
 
   return (
@@ -44,6 +46,28 @@ async function HackathonView({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <AttendButton hackathonId={h.id} attending={h.attending} attendeeCount={h.attendeeCount} />
       </header>
+
+      <section className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Teams</h2>
+          {h.attending ? (
+            <Link href={`/teams/new?hackathon=${h.id}`} className="btn-primary py-1.5" data-testid="team-new">
+              Create team
+            </Link>
+          ) : (
+            <span className="text-sm text-zinc-500">Attend to create or join a team</span>
+          )}
+        </div>
+        {teams.length === 0 ? (
+          <p className="text-sm text-zinc-500">No teams yet.</p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {teams.map((t) => (
+              <TeamCard key={t.id} team={t} />
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Attendees</h2>

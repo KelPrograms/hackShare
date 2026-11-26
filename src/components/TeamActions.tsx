@@ -1,0 +1,91 @@
+'use client'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import type { Team } from '@/shared/api/teams'
+import { RequestRow } from './RequestRow'
+import { RoleSelect } from './RoleSelect'
+import { useApiAction } from './useApiAction'
+
+/** What the viewer can do on a team page: request to join, answer an invite, leave, or (owner) delete. */
+export function TeamActions({ team }: { team: Team }) {
+  const router = useRouter()
+  const { run, busy, error } = useApiAction()
+  // One choice per role even if the team needs two of the same.
+  const choices = [...new Map(team.openRoles.map((r) => [r.roleId, { id: r.roleId, name: r.roleName }])).values()]
+  const [roleId, setRoleId] = useState(choices[0]?.id ?? 0)
+  const roleName = choices.find((c) => c.id === roleId)?.name ?? ''
+  const { viewer } = team
+  const full = team.memberCount >= team.maxTeamSize
+
+  const errorLine = error && (
+    <p role="alert" data-testid="form-error" className="text-sm text-red-600">
+      {error}
+    </p>
+  )
+
+  if (viewer.isOwner) {
+    async function onDelete() {
+      if ((await run(`/api/teams/${team.id}`, { method: 'DELETE' })) !== undefined) {
+        router.push(`/hackathons/${team.hackathonId}`)
+      }
+    }
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <button type="button" disabled={busy} onClick={onDelete} data-testid="team-delete" className="btn-secondary">
+          Delete team
+        </button>
+        {errorLine}
+      </div>
+    )
+  }
+
+  if (viewer.isMember) {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => run(`/api/teams/${team.id}/leave`, { method: 'POST' })}
+          data-testid="team-leave"
+          className="btn-secondary"
+        >
+          Leave team
+        </button>
+        {errorLine}
+      </div>
+    )
+  }
+
+  if (viewer.pending) {
+    // My own request (I can cancel it) or an invite to me (I accept or decline).
+    const side = viewer.pending.direction === 'request' ? 'outgoing' : 'incoming'
+    return (
+      <ul>
+        <RequestRow item={viewer.pending} side={side} testId="viewer-pending" />
+      </ul>
+    )
+  }
+
+  if (full) return <p className="text-sm text-zinc-500">This team is full.</p>
+  if (choices.length === 0) return <p className="text-sm text-zinc-500">This team isn’t looking for anyone right now.</p>
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {choices.length > 1 && (
+          <RoleSelect roles={choices} value={roleId} onChange={setRoleId} label="Role to join as" testId="request-role" />
+        )}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => run(`/api/teams/${team.id}/requests`, { method: 'POST', body: { roleId } })}
+          data-testid="request-join"
+          className="btn-primary"
+        >
+          Request to join as {roleName}
+        </button>
+      </div>
+      {errorLine}
+    </div>
+  )
+}

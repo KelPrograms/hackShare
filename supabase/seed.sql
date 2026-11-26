@@ -153,3 +153,41 @@ begin
     raise exception 'seed: unknown skill name in seed_people';
   end if;
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- F2: attendance
+-- ---------------------------------------------------------------------------
+-- Each person attends 1-3 hackathons; 15 attend Hack Western (demo included), so matching has candidates.
+-- Person n is the seeded user with id 00000000-0000-4000-8000-<n padded to 12 digits> (0 = demo).
+
+insert into public.attendance (profile_id, hackathon_id)
+select format('00000000-0000-4000-8000-%s', lpad(a.n::text, 12, '0'))::uuid, h.id
+from (values
+  (0, 'Hack Western'), (0, 'Maple Hacks'),
+  (1, 'Hack Western'),
+  (2, 'Hack Western'),
+  (3, 'Hack Western'), (3, 'Maple Hacks'), (3, 'HackMontréal'),
+  (4, 'Hack Western'), (4, 'Maple Hacks'),
+  (5, 'Hack Western'), (5, 'Prairie Build Weekend'),
+  (6, 'Hack Western'), (6, 'HackMontréal'),
+  (7, 'Hack Western'), (7, 'Pacific Code Jam'),
+  (8, 'Hack Western'), (8, 'HackMontréal'),
+  (9, 'Hack Western'), (9, 'Prairie Build Weekend'), (9, 'Atlantic Hack Sprint'),
+  (10, 'Hack Western'),
+  (11, 'Hack Western'), (11, 'Maple Hacks'),
+  (12, 'Hack Western'), (12, 'Pacific Code Jam'),
+  (13, 'Maple Hacks'), (13, 'Prairie Build Weekend'),
+  (14, 'Hack Western'), (14, 'Atlantic Hack Sprint'),
+  (15, 'Pacific Code Jam'), (15, 'Atlantic Hack Sprint'),
+  (16, 'Maple Hacks'), (16, 'Pacific Code Jam'),
+  (17, 'Maple Hacks'),
+  (18, 'Hack Western')
+) as a(n, hackathon_name)
+join public.hackathons h on h.name = a.hackathon_name;
+
+do $$
+begin
+  if (select count(*) from public.attendance) <> 35 then
+    raise exception 'seed: expected 35 attendance rows (a hackathon name is misspelled?)';
+  end if;
+end $$;

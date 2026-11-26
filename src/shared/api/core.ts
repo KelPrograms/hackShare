@@ -4,6 +4,7 @@ export type ErrorCode =
   | 'unauthorized' | 'forbidden' | 'not_found' | 'invalid' | 'read_only'   // 401, 403, 404, 400, 403
   | 'team_full' | 'role_filled' | 'already_on_team' | 'duplicate_pending'
   | 'not_attending' | 'not_pending' | 'on_team_for_hackathon'              // all 409
+  | 'profile_required'                                                      // 409: save a profile first (F2)
 
 export type ApiErrorBody = { error: { code: ErrorCode; message: string } }
 
@@ -21,6 +22,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   not_attending: 409,
   not_pending: 409,
   on_team_for_hackathon: 409,
+  profile_required: 409,
 }
 
 /** Signed-in user as established by the server (`requireUser()`). */

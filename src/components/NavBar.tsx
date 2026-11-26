@@ -36,6 +36,9 @@ export async function NavBar() {
   const { profile } = await getMe(user)
   return (
     <NavShell>
+      <Link href="/hackathons" className="nav-link">
+        Hackathons
+      </Link>
       {profile ? (
         <Link href={`/u/${user.id}`} className="nav-link font-medium" data-testid="nav-user">
           {profile.displayName}

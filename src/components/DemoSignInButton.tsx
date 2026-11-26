@@ -20,7 +20,7 @@ export function DemoSignInButton({ className = 'btn-secondary' }: { className?: 
       return
     }
     // Full page load so the nav (a Server Component in the layout) shows the demo user.
-    window.location.assign('/')
+    window.location.assign('/hackathons')
   }
 
   return (

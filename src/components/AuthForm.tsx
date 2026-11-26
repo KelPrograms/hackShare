@@ -6,7 +6,7 @@ import { supabaseBrowser } from '@/lib/supabase-browser'
 type Mode = 'signin' | 'signup'
 
 // Where each form sends the user once Supabase has set the session cookie.
-const NEXT_PAGE: Record<Mode, string> = { signin: '/', signup: '/profile/edit' }
+const NEXT_PAGE: Record<Mode, string> = { signin: '/hackathons', signup: '/profile/edit' }
 
 /** Email + password form for sign-in and sign-up. Talks to Supabase Auth directly from the browser. */
 export function AuthForm({ mode }: { mode: Mode }) {

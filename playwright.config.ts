@@ -19,12 +19,12 @@ export default defineConfig({
   },
   projects: [
     { name: 'api', testDir: './tests/api' },
-    // Browsers are memory-hungry; 2 parallel e2e workers keeps the machine responsive (decisions.md).
+    // Browsers are memory-hungry; one e2e worker at a time keeps the machine responsive (decisions.md).
     // The dev server compiles pages on demand, so browser tests get more time than the 30 s / 5 s defaults.
     {
       name: 'e2e',
       testDir: './tests/e2e',
-      workers: 2,
+      workers: 1,
       timeout: 60_000,
       expect: { timeout: 10_000 },
       use: { ...devices['Desktop Chrome'] },

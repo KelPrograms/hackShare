@@ -16,10 +16,11 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | F1.3 | Profile server code and routes | backend | F1.1 | done | 1 | d8138c9 | |
 | F1.4 | Sign-in and profile pages | frontend | F1.1 | done | 1 | 34e8823 | |
 | F1.5 | Sign-in and profile end-to-end tests | tests | F1.1; passes after F1.3, F1.4 | done | 1 | 34e8823 | full suite 11 passed |
-| F2.1 | Hackathons contract and migration | backend | F1 | in progress | 1 | | done (attendance 35 rows, Hack Western 15); awaiting commit || F2.2 | Hackathon API tests | tests | F2.1 | todo | 0 | | |
-| F2.3 | Hackathon server code and routes | backend | F2.1 | in progress | 1 | | code done, typecheck clean; waiting for F2.2 tests to run |
+| F2.1 | Hackathons contract and migration | backend | F1 | done | 1 | fe91ec7 | attendance 35 rows, Hack Western 15 |
+| F2.2 | Hackathon API tests | tests | F2.1 | done | 1 | 8f40803 | 5 passed |
+| F2.3 | Hackathon server code and routes | backend | F2.1 | done | 1 | 8f40803 | |
 | F2.4 | Hackathon pages | frontend | F2.1 | in progress | 1 | | done, typecheck clean; waiting on F2.5 |
-| F2.5 | Hackathon end-to-end test | tests | F2.1; passes after F2.3, F2.4 | todo | 0 | | |
+| F2.5 | Hackathon end-to-end test | tests | F2.1; passes after F2.3, F2.4 | in progress | 1 | | written; blocked: dev server in pane 5 stuck in a reload loop |
 | F3.1 | Teams contract, migration, seed | backend | F2 | todo | 0 | | |
 | F3.2 | Team API tests | tests | F3.1 | todo | 0 | | |
 | F3.3 | Team server code and routes | backend | F3.1 | todo | 0 | | |

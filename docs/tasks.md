@@ -34,10 +34,10 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | F5.1 | Chat contract, migration, RLS, seed | backend | F4 | done | 1 | 8c91364 | 7 rooms, 16 messages; RLS checked per role |
 | F5.2 | Chat API and SQL tests | tests | F5.1 | done | 1 | 5ab582e | chat API 10/10, pgTAP 27/27 |
 | F5.3 | Chat server code and routes | backend | F5.1 | done | 1 | 5ab582e | |
-| F5.4 | Chat screen | frontend | F5.1 | in progress | 1 | | done, typecheck clean; waiting on F5.5 (first real Realtime test) |
-| F5.5 | Chat end-to-end tests | tests | F5.1; passes after F5.3, F5.4 | in progress | 1 | | written; 7/9 before the pause; resumed |
-| D1 | Frontend redesign (owner's request, off-plan): landing page + app-wide look and motion with the taste-skill system | frontend (tests re-run, then commit) | F5 | todo | 0 | | picks made: hero "triptych", palette card-pastels, type Host Grotesk + JetBrains Mono, radius soft; keep every data-testid and behaviour |
-| R1 | README | orchestrator | F5, D1 | todo | 0 | | |
+| F5.4 | Chat screen | frontend | F5.1 | done | 1 | aed3e84 | Realtime worked first try |
+| F5.5 | Chat end-to-end tests | tests | F5.1; passes after F5.3, F5.4 | done | 1 | aed3e84 | chat e2e 6/6 ×2; full suite 56/56 Playwright + 27/27 pgTAP |
+| D1 | Frontend redesign (owner's request, off-plan): landing page + app-wide look and motion with the taste-skill system | frontend (tests re-run, then commit) | F5 | in progress | 1 | | started by frontend after aed3e84 | picks made: hero "triptych", palette card-pastels, type Host Grotesk + JetBrains Mono, radius soft; keep every data-testid and behaviour |
+| R1 | README | orchestrator | F5 | in progress | 1 | | written (architecture, security model with the tests that prove it, matching, chat, setup, tests); committing |
 | Q1 | Full suite and CodeRabbit round 1 | tests | R1 | todo | 0 | | |
 | Q2 | Triage and fixes | orchestrator (triage), file owners (fix) | Q1 | todo | 0 | | fix tasks added as Q2.1, Q2.2, … |
 | Q3 | CodeRabbit round 2 | tests → orchestrator | Q2 | todo | 0 | | last round |

@@ -44,5 +44,5 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | Q2.2 | CodeRabbit #18 (reconnect test really closes the socket); #19 (dispose API contexts) skipped | tests | Q2 | done | 1 | 2670581 | #19 not cheap (see decisions) |
 | Q2.3 | CodeRabbit #3 (README Node version) | orchestrator | Q2 | done | 1 | e44321f | |
 | Q2.4 | Catch-up `after=0` rejected in empty rooms (found by the fixed #18 test) | backend | Q2.2 | done | 1 | 2670581 | real bug |
-| Q3 | CodeRabbit round 2 | tests → orchestrator | Q2 | in progress | 1 | | last round: 115 files, 1 major + 2 minor, all frontend; all three fixed (typecheck clean); full suite + commit running |
-| Z1 | Stop and report | orchestrator | Q3 (or Q1 if round 1 had nothing to fix) | todo | 0 | | |
+| Q3 | CodeRabbit round 2 | tests → orchestrator | Q2 | done | 1 | 002ac7f | 115 files, 1 major + 2 minor, all 3 fixed; full suite 56/56 + 27/27, catch-up e2e 3/3 (once interrupted by a Docker crash) |
+| Z1 | Stop and report | orchestrator | Q3 | done | 1 | | 22 commits on build/teamfinder (main untouched); workers stopped; final report in pane 1 |

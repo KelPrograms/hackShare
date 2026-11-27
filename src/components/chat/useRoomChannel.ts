@@ -13,6 +13,7 @@ type MessageRow = { id: number; room_id: string; sender_id: string; body: string
 
 const TYPING_EVERY_MS = 2000 // send "typing" at most this often
 const TYPING_HIDE_MS = 3000 // forget a typist this long after their last event
+const CATCH_UP_RETRIES_MS = [1000, 2000, 4000] // back-off between retries of a failed catch-up
 
 /** Adds messages, dropping duplicates by id (the POST reply, the Realtime echo and catch-up can overlap). */
 function mergeById(current: Message[], incoming: Message[]): Message[] {
@@ -45,16 +46,31 @@ export function useRoomChannel(roomId: string, me: Me, initial: Initial) {
 
   const add = useCallback((incoming: Message[]) => setMessages((cur) => mergeById(cur, incoming)), [])
 
+  const aliveRef = useRef(true) // false once the room unmounts, so pending retries stop
+  useEffect(() => {
+    aliveRef.current = true
+    return () => {
+      aliveRef.current = false
+    }
+  }, [])
+
   // Fetch everything newer than the last message we hold (after a reconnect, missed messages come from here).
+  // A failed request is not "nothing new": the cursor stays put and the request is retried after 1, 2, then 4 s.
   const catchUp = useCallback(async () => {
-    for (;;) {
+    let failures = 0
+    while (aliveRef.current) {
       const after = lastIdRef.current
-      const page = await apiFetch<Message[]>(
-        `/api/rooms/${roomId}/messages?after=${after}&limit=${CHAT_LIMITS.maxPageSize}`,
-      ).catch(() => [] as Message[])
+      let page: Message[]
+      try {
+        page = await apiFetch<Message[]>(`/api/rooms/${roomId}/messages?after=${after}&limit=${CHAT_LIMITS.maxPageSize}`)
+      } catch {
+        if (failures >= CATCH_UP_RETRIES_MS.length) return // give up until the next reconnect / 'online' event
+        await new Promise((r) => setTimeout(r, CATCH_UP_RETRIES_MS[failures++]))
+        continue
+      }
       add(page)
       if (page.length < CHAT_LIMITS.maxPageSize) return
-      lastIdRef.current = page[page.length - 1].id
+      lastIdRef.current = Math.max(lastIdRef.current, page[page.length - 1].id)
     }
   }, [roomId, add])
 
@@ -87,6 +103,12 @@ export function useRoomChannel(roomId: string, me: Me, initial: Initial) {
         const people = Object.values(channel.presenceState<Me>()).flat()
         setOnline([...new Map(people.map((p) => [p.id, { id: p.id, name: p.name }])).values()])
       })
+      // SUBSCRIBED means the channel joined, but Postgres Changes confirm separately a moment later
+      // ("Subscribed to PostgreSQL"). A message inserted between the two would be missed by both the stream and a
+      // catch-up run at SUBSCRIBED, so catch up again once the stream is really live.
+      .on('system', {}, (payload: { extension?: string; status?: string }) => {
+        if (payload.extension === 'postgres_changes' && payload.status === 'ok') void catchUp()
+      })
 
     // Private channels authorise with the signed-in user's token, so hand it to Realtime before joining.
     supabase.realtime.setAuth().then(() => {
@@ -97,6 +119,8 @@ export function useRoomChannel(roomId: string, me: Me, initial: Initial) {
         // On the first join this closes the gap since the page rendered; on later joins (reconnects) it fetches
         // whatever arrived while we were offline. mergeById makes repeats harmless.
         void catchUp()
+        // Belt and braces for the Postgres-ready gap above, in case that system message never arrives.
+        setTimeout(() => void catchUp(), 1500)
       })
     })
 

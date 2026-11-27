@@ -152,16 +152,37 @@ test('history on scroll', async ({ browser }, testInfo) => {
 test('catch-up after reconnect', async ({ browser }, testInfo) => {
   // Review Focus 2: a message sent while A is offline appears after A reconnects, exactly once.
   const { roomId, A, B } = await teamPair(browser, testInfo, SHARED_HACKATHONS[0])
+  // context.setOffline() doesn't close an open WebSocket, so the message could still arrive over the old
+  // socket and the catch-up path would never run. Instead, route A's Realtime socket through Playwright:
+  // the test can then drop it and refuse reconnects until the message has been sent.
+  const sockets: { close: () => Promise<void> }[] = []
+  let refuseReconnect = false
+  await A.context.routeWebSocket(/\/realtime\/v1\/websocket/, async (ws) => {
+    if (refuseReconnect) {
+      await ws.close({ code: 1001, reason: 'test: offline' })
+      return
+    }
+    const server = ws.connectToServer()
+    sockets.push({ close: async () => { await ws.close({ code: 1001, reason: 'test: offline' }); await server.close() } })
+  })
   try {
     await openRoom(A, roomId)
     await openRoom(B, roomId)
+    expect(sockets.length).toBeGreaterThan(0) // A's Realtime socket really goes through the route
+
+    // A drops off: the live socket closes and every reconnect attempt is refused.
+    refuseReconnect = true
+    await Promise.all(sockets.splice(0).map((s) => s.close()))
     await A.context.setOffline(true)
     const text = `while you were away ${randomUUID().slice(0, 8)}`
     await send(B, text)
     await expect(messagesWith(B.page, text)).toHaveCount(1)
+    await expect(messagesWith(A.page, text)).toHaveCount(0) // A really missed it
 
+    // A comes back: reconnects are allowed again, and only the catch-up fetch can deliver the message.
+    refuseReconnect = false
     await A.context.setOffline(false)
-    await expect(messagesWith(A.page, text)).toHaveCount(1, { timeout: 10_000 })
+    await expect(messagesWith(A.page, text)).toHaveCount(1, { timeout: 20_000 })
     // Give any late Realtime echo or second catch-up time to (wrongly) add a duplicate.
     await A.page.waitForTimeout(3_000)
     await expect(messagesWith(A.page, text)).toHaveCount(1)

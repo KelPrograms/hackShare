@@ -14,6 +14,8 @@ test('team room on create', async () => {
   expect(list).toHaveLength(1)
   expect(list[0]).toMatchObject({ kind: 'team', teamId: team.id, title: team.name, unreadCount: 0, readOnly: false })
   expect(await messages(owner, list[0].id)).toEqual([])
+  // Catch-up in an empty room (after=0) is an empty page, not an error.
+  expect(await messages(owner, list[0].id, '?after=0')).toEqual([])
 })
 
 test('members only', async () => {
@@ -142,7 +144,16 @@ test('pagination', async () => {
   expect(caughtUp.map((m) => m.body)).toEqual(['#34', '#35']) // oldest first
 
   expect((await messages(owner, room.id, '?limit=5')).map((m) => m.body)).toEqual(['#35', '#34', '#33', '#32', '#31'])
+
+  // after=0 = catch up from the very start (a client that holds no messages yet, e.g. an empty room on reconnect).
+  const fromStart = await messages(owner, room.id, '?after=0')
+  expect(fromStart.map((m) => m.body)).toEqual(Array.from({ length: 30 }, (_, i) => `#${i + 1}`)) // oldest first
+  expect((await messages(owner, room.id, `?after=${fromStart[29].id}`)).map((m) => m.body)).toEqual(
+    ['#31', '#32', '#33', '#34', '#35'],
+  ) // the next page continues from the cursor
   const client = await api(owner)
+  await expectError(await client.get(`/api/rooms/${room.id}/messages?before=0`), 400, 'invalid')
+  await expectError(await client.get(`/api/rooms/${room.id}/messages?after=-1`), 400, 'invalid')
   await expectError(await client.get(`/api/rooms/${room.id}/messages?before=5&after=3`), 400, 'invalid')
   await expectError(await client.get(`/api/rooms/${room.id}/messages?limit=101`), 400, 'invalid')
   await expectError(await client.get(`/api/rooms/${room.id}/messages?before=abc`), 400, 'invalid')

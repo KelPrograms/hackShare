@@ -25,8 +25,15 @@ export function SuggestionList({ teamId, suggestions }: { teamId: string; sugges
 
 function SuggestionRow({ teamId, s }: { teamId: string; s: Suggestion }) {
   const { run, busy, error } = useApiAction()
-  // Set right after a successful invite so the row flips to "Invited" before the refresh arrives.
-  const [pending, setPending] = useState<Direction | null>(s.pending)
+  // Optimistic "Invited" right after a successful invite, until the refreshed server data arrives; each new
+  // Suggestion from the server (a new object after router.refresh()) replaces the guess with the truth.
+  const [optimistic, setPending] = useState<Direction | null>(null)
+  const [seen, setSeen] = useState(s)
+  if (seen !== s) {
+    setSeen(s)
+    setPending(null)
+  }
+  const pending = s.pending ?? optimistic
   const [choosing, setChoosing] = useState(false)
 
   const roles = s.coveredRoles.map((r) => r.roleName).join(', ')

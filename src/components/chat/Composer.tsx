@@ -18,13 +18,16 @@ export function Composer({ roomId, readOnly, onTyping, onSent }: Props) {
 
   async function send() {
     if (busy || body.trim() === '') return
+    const sent = body
     setBusy(true)
     setError(null)
     try {
-      const m = await apiFetch<Message>(`/api/rooms/${roomId}/messages`, { method: 'POST', body: { body } })
+      const m = await apiFetch<Message>(`/api/rooms/${roomId}/messages`, { method: 'POST', body: { body: sent } })
       onSent(m) // shown at once; the Realtime echo of the same id is dropped as a duplicate
-      setBody('')
+      // Clear only if the box still holds what was sent: text typed during a slow send is kept.
+      setBody((cur) => (cur === sent ? '' : cur))
     } catch (err) {
+      // The draft stays in the box so it can be sent again.
       setError(err instanceof ApiClientError ? err.message : 'Could not send. Try again.')
     } finally {
       setBusy(false)
@@ -59,7 +62,8 @@ export function Composer({ roomId, readOnly, onTyping, onSent }: Props) {
             onTyping()
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            // Enter while an IME is composing (Japanese, Chinese, …) confirms the characters; it must not send.
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault()
               void send()
             }

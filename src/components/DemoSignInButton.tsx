@@ -10,17 +10,24 @@ export function DemoSignInButton({ className = 'btn-secondary' }: { className?: 
   async function onClick() {
     setError(null)
     setBusy(true)
-    const { error } = await supabaseBrowser().auth.signInWithPassword({
-      email: process.env.NEXT_PUBLIC_DEMO_EMAIL as string,
-      password: process.env.NEXT_PUBLIC_DEMO_PASSWORD as string,
-    })
-    if (error) {
-      setBusy(false)
-      setError(error.message)
-      return
+    let ok = false
+    try {
+      const { error } = await supabaseBrowser().auth.signInWithPassword({
+        email: process.env.NEXT_PUBLIC_DEMO_EMAIL as string,
+        password: process.env.NEXT_PUBLIC_DEMO_PASSWORD as string,
+      })
+      if (error) {
+        setError(error.message)
+        return
+      }
+      ok = true
+      // Full page load so the nav (a Server Component in the layout) shows the demo user.
+      window.location.assign('/hackathons')
+    } catch {
+      setError('Could not reach the sign-in service. Try again.')
+    } finally {
+      if (!ok) setBusy(false) // stays disabled only while the next page loads
     }
-    // Full page load so the nav (a Server Component in the layout) shows the demo user.
-    window.location.assign('/hackathons')
   }
 
   return (

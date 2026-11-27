@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import type { Message, RoomDetail } from '@/shared/api/chat'
 import { apiFetch } from '../apiFetch'
 import { Composer } from './Composer'
@@ -17,16 +17,18 @@ export function ChatRoom({ room, me, initialMessages }: Props) {
 
   // Mark the room read when it opens, and again when someone else's message arrives while the tab is visible.
   const lastOtherId = [...messages].reverse().find((m) => m.senderId !== me.id)?.id
-  const readTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
     const markRead = () => {
       if (document.visibilityState !== 'visible') return
       void apiFetch(`/api/rooms/${room.id}/read`, { method: 'POST' }).catch(() => {})
     }
-    if (readTimer.current) clearTimeout(readTimer.current)
-    readTimer.current = setTimeout(markRead, 300) // batch a burst of messages into one call
+    // Wait 300 ms so a burst of messages becomes one call; a newer message (or leaving the room) cancels it.
+    const timer = setTimeout(markRead, 300)
     document.addEventListener('visibilitychange', markRead)
-    return () => document.removeEventListener('visibilitychange', markRead)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', markRead)
+    }
   }, [room.id, lastOtherId])
 
   const typingLine =

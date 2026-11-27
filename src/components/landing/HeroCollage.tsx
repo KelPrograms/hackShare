@@ -27,16 +27,19 @@ export function HeroCollage() {
   }, [paused, reduced])
 
   return (
-    <div
-      className="collage enter-settle h-full min-h-[380px]"
-      role="img"
-      aria-label="Team Finder screens: suggested teammates for a team, its live team chat, and a join request with Accept and Decline"
-    >
-      {SETS.map((Set, i) => (
-        <div key={i} className={`collage__set ${i === on ? 'is-on' : ''}`} aria-hidden={i !== on}>
-          <Set />
-        </div>
-      ))}
+    // The pictures are one role="img"; the pause button sits beside it (not inside), so assistive tech can reach it.
+    <div className="collage enter-settle h-full min-h-[380px]">
+      <div
+        className="absolute inset-0"
+        role="img"
+        aria-label="Team Finder screens: suggested teammates for a team, its live team chat, and a join request with Accept and Decline"
+      >
+        {SETS.map((Set, i) => (
+          <div key={i} className={`collage__set ${i === on ? 'is-on' : ''}`} aria-hidden={i !== on}>
+            <Set />
+          </div>
+        ))}
+      </div>
       {!reduced && (
         <button
           type="button"

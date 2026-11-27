@@ -15,31 +15,45 @@ const time = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', hou
 export function MessageList({ messages, meId, hasOlder, loadOlder }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const [loading, setLoading] = useState(false)
-  const lastId = messages.at(-1)?.id
+  const last = messages.at(-1)
+  const lastId = last?.id
+  const lastIsMine = last?.senderId === meId
+  // Is the reader at (or near) the bottom? Updated on scroll; true at first so the room opens on the newest message.
+  const nearBottomRef = useRef(true)
 
-  // Scroll to the newest message when one arrives (not when older ones are prepended).
+  // Follow new messages only when the reader is already at the bottom, or when the new message is their own;
+  // someone reading older history is not pulled down. Older pages prepended above don't change lastId.
   useEffect(() => {
     const box = boxRef.current
-    if (box) box.scrollTop = box.scrollHeight
-  }, [lastId])
+    if (box && (nearBottomRef.current || lastIsMine)) box.scrollTop = box.scrollHeight
+  }, [lastId, lastIsMine])
 
   async function onLoadOlder() {
     const box = boxRef.current
-    const fromBottom = box ? box.scrollHeight - box.scrollTop : 0
+    const heightBefore = box?.scrollHeight ?? 0
     setLoading(true)
     try {
       await loadOlder()
     } finally {
       setLoading(false)
     }
-    // Keep the viewer's place after older messages are added above.
+    // Keep the reader's place: shift by exactly the height added above, from wherever they are now
+    // (they may have scrolled while the page was loading).
     requestAnimationFrame(() => {
-      if (box) box.scrollTop = box.scrollHeight - fromBottom
+      if (box) box.scrollTop += box.scrollHeight - heightBefore
     })
   }
 
   return (
-    <div ref={boxRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4" data-testid="message-list">
+    <div
+      ref={boxRef}
+      onScroll={(e) => {
+        const b = e.currentTarget
+        nearBottomRef.current = b.scrollHeight - b.scrollTop - b.clientHeight < 80
+      }}
+      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
+      data-testid="message-list"
+    >
       {hasOlder && (
         <button
           type="button"

@@ -12,6 +12,14 @@ export function AttendButton({ hackathonId, attending: initialAttending, attende
   const router = useRouter()
   const [attending, setAttending] = useState(initialAttending)
   const [count, setCount] = useState(initialCount)
+  // When the server sends new numbers (router.refresh() after any change), adopt them. React's pattern for
+  // "reset state when a prop changes": compare with the last props seen, during render.
+  const [seen, setSeen] = useState({ attending: initialAttending, count: initialCount })
+  if (seen.attending !== initialAttending || seen.count !== initialCount) {
+    setSeen({ attending: initialAttending, count: initialCount })
+    setAttending(initialAttending)
+    setCount(initialCount)
+  }
   const [error, setError] = useState<{ code: string; message: string } | null>(null)
   const [busy, setBusy] = useState(false)
 

@@ -15,10 +15,17 @@ export function RoomList({ initialRooms, activeId }: { initialRooms: RoomSummary
 
   useEffect(() => {
     let stop = false
-    const refresh = () =>
+    // The interval and window focus can overlap; a sequence number makes sure an older (slower) response
+    // never overwrites a newer one.
+    let latest = 0
+    const refresh = () => {
+      const seq = ++latest
       apiFetch<RoomSummary[]>('/api/rooms')
-        .then((r) => !stop && setRooms(r))
+        .then((r) => {
+          if (!stop && seq === latest) setRooms(r)
+        })
         .catch(() => {}) // keep the last list on a failed refresh
+    }
     const t = setInterval(refresh, REFRESH_MS)
     window.addEventListener('focus', refresh)
     return () => {

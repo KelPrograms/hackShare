@@ -10,7 +10,15 @@ type HackathonChoice = { id: string; name: string; maxTeamSize: number }
 type Props = { hackathons: HackathonChoice[]; roles: Role[]; defaultHackathonId: string | null }
 
 /** Create-a-team form: hackathon, name, description, the owner's own role and the roles still needed. */
-export function TeamForm({ hackathons, roles, defaultHackathonId }: Props) {
+export function TeamForm(props: Props) {
+  // The page only renders the form for attendees, but never crash on an empty list.
+  if (props.hackathons.length === 0 || props.roles.length === 0) {
+    return <p className="muted m-0">There’s nothing to create a team for yet: mark a hackathon as attending first.</p>
+  }
+  return <TeamFormFields {...props} />
+}
+
+function TeamFormFields({ hackathons, roles, defaultHackathonId }: Props) {
   const router = useRouter()
   const initial = hackathons.find((h) => h.id === defaultHackathonId) ?? hackathons[0]
   const [hackathonId, setHackathonId] = useState(initial.id)

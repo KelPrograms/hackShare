@@ -295,6 +295,8 @@ h1, h2, h3 {
   .nav-link:hover { color: var(--p-ink); transition-duration: var(--m-in); }
   .nav-link:hover::after { transform: scaleX(1); transform-origin: left; transition-duration: var(--m-in); }
   button.chip:hover { background: color-mix(in oklab, var(--p-ink) 12%, var(--p-surface)); }
+  /* A selected (dark) chip keeps its dark ground on hover, a step lighter, so the light label stays readable. */
+  button.chip.chip-selected:hover { background: color-mix(in oklab, var(--p-ink) 82%, var(--p-bg)); color: var(--p-bg); }
   .card:has(.stretched:hover),
   .card--link:hover {
     transform: translateY(-2px);

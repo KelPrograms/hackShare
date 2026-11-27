@@ -14,7 +14,10 @@ export function TeamActions({ team, teamRoomId }: { team: Team; teamRoomId: stri
   const { run, busy, error } = useApiAction()
   // One choice per role even if the team needs two of the same.
   const choices = [...new Map(team.openRoles.map((r) => [r.roleId, { id: r.roleId, name: r.roleName }])).values()]
-  const [roleId, setRoleId] = useState(choices[0]?.id ?? 0)
+  const [picked, setRoleId] = useState<number | null>(null)
+  // If the picked role is no longer open (the list changed after a refresh), fall back to the first open one,
+  // so a request is never sent for a role that isn't offered (or for 0).
+  const roleId = choices.some((c) => c.id === picked) ? (picked as number) : (choices[0]?.id ?? 0)
   const roleName = choices.find((c) => c.id === roleId)?.name ?? ''
   const { viewer } = team
   const full = team.memberCount >= team.maxTeamSize
@@ -90,7 +93,7 @@ export function TeamActions({ team, teamRoomId }: { team: Team; teamRoomId: stri
         )}
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || roleId === 0}
           onClick={() => run(`/api/teams/${team.id}/requests`, { method: 'POST', body: { roleId } })}
           data-testid="request-join"
           className="btn-primary"

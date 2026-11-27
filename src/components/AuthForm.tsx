@@ -20,17 +20,26 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setError(null)
     setBusy(true)
     const supabase = supabaseBrowser()
-    const { data, error } =
-      mode === 'signin'
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password })
-    if (error || !data.session) {
-      setBusy(false)
-      setError(error?.message ?? 'Check your email to confirm your account, then sign in.')
-      return
+    let ok = false
+    try {
+      const { data, error } =
+        mode === 'signin'
+          ? await supabase.auth.signInWithPassword({ email, password })
+          : await supabase.auth.signUp({ email, password })
+      if (error || !data.session) {
+        setError(error?.message ?? 'Check your email to confirm your account, then sign in.')
+        return
+      }
+      ok = true
+      // A full page load (not router.push) so every Server Component, including the nav, re-reads the new cookie.
+      window.location.assign(NEXT_PAGE[mode])
+    } catch {
+      // A thrown error (e.g. the network is down) rather than a returned one.
+      setError('Could not reach the sign-in service. Try again.')
+    } finally {
+      // On success the button stays disabled while the next page loads, so it can't be pressed twice.
+      if (!ok) setBusy(false)
     }
-    // A full page load (not router.push) so every Server Component, including the nav, re-reads the new cookie.
-    window.location.assign(NEXT_PAGE[mode])
   }
 
   const isSignIn = mode === 'signin'

@@ -24,8 +24,16 @@ export async function expectError(res: APIResponse, status: number, code: ErrorC
 // Signs in through the real sign-in page (test ids from Task F1.4).
 export async function signInUI(page: Page, user: TestUser): Promise<void> {
   await page.goto('/signin')
-  await page.getByTestId('signin-email').fill(user.email)
-  await page.getByTestId('signin-password').fill(user.password)
-  await page.getByTestId('signin-submit').click()
-  await page.waitForURL((url) => !url.pathname.startsWith('/signin'))
+  const email = page.getByTestId('signin-email')
+  const password = page.getByTestId('signin-password')
+  // On a slow dev server, typing can land before React hydrates the form, and hydration then resets the
+  // controlled inputs to '' (the submit is then blocked by the empty required field). So: fill, submit,
+  // and if we're still on /signin a little later, fill and submit again.
+  await expect(async () => {
+    if (!new URL(page.url()).pathname.startsWith('/signin')) return
+    await email.fill(user.email)
+    await password.fill(user.password)
+    await page.getByTestId('signin-submit').click()
+    await page.waitForURL((url) => !url.pathname.startsWith('/signin'), { timeout: 15_000 })
+  }).toPass({ timeout: 50_000 })
 }

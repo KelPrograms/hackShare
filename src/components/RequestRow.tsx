@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import type { JoinRequest } from '@/shared/api/teams'
 import { useApiAction } from './useApiAction'
+import { DirectMessageButton } from './chat/DirectMessageButton'
 
 type Props = {
   item: JoinRequest
@@ -58,6 +59,8 @@ export function RequestRow({ item, side, testId = 'inbox-item' }: Props) {
   const act = (action: 'accept' | 'decline' | 'cancel') =>
     run(`/api/join-requests/${item.id}/${action}`, { method: 'POST' })
   const pending = item.status === 'pending'
+  // The owner's side: a request sent to my team, or an invite my team sent. Otherwise I'm the candidate.
+  const iAmOwner = (item.direction === 'request') === (side === 'incoming')
 
   return (
     <li
@@ -67,6 +70,12 @@ export function RequestRow({ item, side, testId = 'inbox-item' }: Props) {
     >
       <div className="flex flex-wrap items-center gap-3">
         <p className="min-w-0 flex-1 text-sm">{describe(item, side)}</p>
+        {/* A direct room exists for any request/invite between the pair, whatever its status. */}
+        <DirectMessageButton
+          teamId={item.teamId}
+          candidateId={iAmOwner ? item.candidateId : undefined}
+          label={iAmOwner ? 'Message candidate' : 'Message owner'}
+        />
         {pending && side === 'incoming' && (
           <div className="flex gap-2">
             <button

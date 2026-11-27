@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { getCurrentUser } from '@/server/auth'
 import { getMe } from '@/server/profiles'
 import { getInbox } from '@/server/joinRequests'
+import { listRooms } from '@/server/chat'
 import { SignOutButton } from './SignOutButton'
 
 /** The brand link alone; also the loading fallback while the signed-in part streams in. */
@@ -34,12 +35,21 @@ export async function NavBar() {
     )
   }
 
-  const [{ profile }, inbox] = await Promise.all([getMe(user), getInbox(user.id)])
+  const [{ profile }, inbox, rooms] = await Promise.all([getMe(user), getInbox(user.id), listRooms(user.id)])
   const waiting = inbox.incoming.length // requests and invites waiting on my decision
+  const unread = rooms.reduce((sum, r) => sum + r.unreadCount, 0) // unread chat messages across all rooms
   return (
     <NavShell>
       <Link href="/hackathons" className="nav-link">
         Hackathons
+      </Link>
+      <Link href="/chat" className="nav-link" data-testid="nav-chat">
+        Chat
+        {unread > 0 && (
+          <span data-testid="chat-unread" className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">
+            {unread}
+          </span>
+        )}
       </Link>
       <Link href="/inbox" className="nav-link" data-testid="nav-inbox">
         Inbox

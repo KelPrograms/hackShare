@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/server/auth'
 import { getTeam } from '@/server/teams'
 import { getInbox } from '@/server/joinRequests'
 import { suggestTeammates } from '@/server/matching'
+import { listRooms } from '@/server/chat'
 import type { Team } from '@/shared/api/teams'
 import { RequestRow } from '@/components/RequestRow'
 import { SuggestionList } from '@/components/SuggestionList'
@@ -26,8 +27,9 @@ export default function TeamPage({ params }: PageProps<'/teams/[id]'>) {
 async function TeamView({ params }: { params: Promise<{ id: string }> }) {
   const [user, { id }] = await Promise.all([getCurrentUser(), params])
   if (!user) redirect('/signin')
-  const team = await getTeam(id, user.id) // null for unknown, malformed or deleted ids
+  const [team, rooms] = await Promise.all([getTeam(id, user.id), listRooms(user.id)]) // team: null for unknown/deleted
   if (!team) notFound()
+  const teamRoomId = rooms.find((r) => r.kind === 'team' && r.teamId === team.id)?.id ?? null
 
   return (
     <article className="flex flex-col gap-8">
@@ -44,7 +46,7 @@ async function TeamView({ params }: { params: Promise<{ id: string }> }) {
         {team.description && <p className="whitespace-pre-line">{team.description}</p>}
       </header>
 
-      <TeamActions team={team} />
+      <TeamActions team={team} teamRoomId={teamRoomId} />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Members</h2>

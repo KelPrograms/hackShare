@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Team } from '@/shared/api/teams'
 import { RequestRow } from './RequestRow'
@@ -7,7 +8,8 @@ import { RoleSelect } from './RoleSelect'
 import { useApiAction } from './useApiAction'
 
 /** What the viewer can do on a team page: request to join, answer an invite, leave, or (owner) delete. */
-export function TeamActions({ team }: { team: Team }) {
+export function TeamActions({ team, teamRoomId }: { team: Team; teamRoomId: string | null }) {
+  const chatHref = teamRoomId ? `/chat/${teamRoomId}` : '/chat'
   const router = useRouter()
   const { run, busy, error } = useApiAction()
   // One choice per role even if the team needs two of the same.
@@ -31,9 +33,14 @@ export function TeamActions({ team }: { team: Team }) {
     }
     return (
       <div className="flex flex-col items-start gap-2">
-        <button type="button" disabled={busy} onClick={onDelete} data-testid="team-delete" className="btn-secondary">
-          Delete team
-        </button>
+        <div className="flex gap-2">
+          <Link href={chatHref} className="btn-primary" data-testid="team-chat-link">
+            Team chat
+          </Link>
+          <button type="button" disabled={busy} onClick={onDelete} data-testid="team-delete" className="btn-secondary">
+            Delete team
+          </button>
+        </div>
         {errorLine}
       </div>
     )
@@ -42,15 +49,20 @@ export function TeamActions({ team }: { team: Team }) {
   if (viewer.isMember) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => run(`/api/teams/${team.id}/leave`, { method: 'POST' })}
-          data-testid="team-leave"
-          className="btn-secondary"
-        >
-          Leave team
-        </button>
+        <div className="flex gap-2">
+          <Link href={chatHref} className="btn-primary" data-testid="team-chat-link">
+            Team chat
+          </Link>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => run(`/api/teams/${team.id}/leave`, { method: 'POST' })}
+            data-testid="team-leave"
+            className="btn-secondary"
+          >
+            Leave team
+          </button>
+        </div>
         {errorLine}
       </div>
     )
@@ -58,6 +70,7 @@ export function TeamActions({ team }: { team: Team }) {
 
   if (viewer.pending) {
     // My own request (I can cancel it) or an invite to me (I accept or decline).
+    // Its row also carries the "Message owner" button (POST /api/teams/:id/direct-room).
     const side = viewer.pending.direction === 'request' ? 'outgoing' : 'incoming'
     return (
       <ul>

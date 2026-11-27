@@ -1,0 +1,147 @@
+'use client'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { RealtimeChannel } from '@supabase/supabase-js'
+import { supabaseBrowser } from '@/lib/supabase-browser'
+import { CHAT_LIMITS, type Message, type RoomParticipant } from '@/shared/api/chat'
+import { apiFetch } from '../apiFetch'
+
+type Me = { id: string; name: string }
+type Initial = { messages: Message[]; participants: RoomParticipant[] } // messages: the latest page, any order
+
+// A row as Realtime delivers it: the table's snake_case columns, without the sender's name.
+type MessageRow = { id: number; room_id: string; sender_id: string; body: string; created_at: string }
+
+const TYPING_EVERY_MS = 2000 // send "typing" at most this often
+const TYPING_HIDE_MS = 3000 // forget a typist this long after their last event
+
+/** Adds messages, dropping duplicates by id (the POST reply, the Realtime echo and catch-up can overlap). */
+function mergeById(current: Message[], incoming: Message[]): Message[] {
+  if (incoming.length === 0) return current
+  const byId = new Map(current.map((m) => [m.id, m]))
+  for (const m of incoming) byId.set(m.id, m)
+  return [...byId.values()].sort((a, b) => a.id - b.id)
+}
+
+/**
+ * Live state for one chat room over a single private Realtime channel `room:<id>`:
+ * new messages (Postgres Changes), who's typing (Broadcast) and who's online (Presence).
+ * Messages are kept oldest → newest.
+ */
+export function useRoomChannel(roomId: string, me: Me, initial: Initial) {
+  const [messages, setMessages] = useState<Message[]>(() => mergeById([], initial.messages))
+  const [hasOlder, setHasOlder] = useState(initial.messages.length >= CHAT_LIMITS.pageSize)
+  const [online, setOnline] = useState<Me[]>([])
+  const [typingUntil, setTypingUntil] = useState<Record<string, number>>({}) // name → hide time
+  const [now, setNow] = useState(() => Date.now())
+
+  const channelRef = useRef<RealtimeChannel | null>(null)
+  const lastTypingSent = useRef(0)
+  // Refs so the Realtime callbacks (set up once per room) always see current values.
+  const lastIdRef = useRef(Math.max(0, ...initial.messages.map((m) => m.id)))
+  const namesRef = useRef(new Map(initial.participants.map((p) => [p.id, p.displayName])))
+  useEffect(() => {
+    lastIdRef.current = Math.max(lastIdRef.current, messages.at(-1)?.id ?? 0)
+  }, [messages])
+
+  const add = useCallback((incoming: Message[]) => setMessages((cur) => mergeById(cur, incoming)), [])
+
+  // Fetch everything newer than the last message we hold (after a reconnect, missed messages come from here).
+  const catchUp = useCallback(async () => {
+    for (;;) {
+      const after = lastIdRef.current
+      const page = await apiFetch<Message[]>(
+        `/api/rooms/${roomId}/messages?after=${after}&limit=${CHAT_LIMITS.maxPageSize}`,
+      ).catch(() => [] as Message[])
+      add(page)
+      if (page.length < CHAT_LIMITS.maxPageSize) return
+      lastIdRef.current = page[page.length - 1].id
+    }
+  }, [roomId, add])
+
+  useEffect(() => {
+    const supabase = supabaseBrowser()
+    let cancelled = false
+    const channel = supabase.channel(`room:${roomId}`, {
+      config: { private: true, presence: { key: me.id } },
+    })
+    channelRef.current = channel
+
+    channel
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` },
+        (payload) => {
+          const row = payload.new as MessageRow
+          const senderName = namesRef.current.get(row.sender_id) ?? 'Someone'
+          add([{ id: Number(row.id), roomId: row.room_id, senderId: row.sender_id, senderName, body: row.body, createdAt: row.created_at }])
+          // Someone who just sent a message has stopped typing.
+          setTypingUntil(({ [senderName]: _gone, ...rest }) => rest)
+        },
+      )
+      .on('broadcast', { event: 'typing' }, ({ payload }) => {
+        const p = payload as Me
+        if (p.id === me.id) return
+        setTypingUntil((cur) => ({ ...cur, [p.name]: Date.now() + TYPING_HIDE_MS }))
+      })
+      .on('presence', { event: 'sync' }, () => {
+        const people = Object.values(channel.presenceState<Me>()).flat()
+        setOnline([...new Map(people.map((p) => [p.id, { id: p.id, name: p.name }])).values()])
+      })
+
+    // Private channels authorise with the signed-in user's token, so hand it to Realtime before joining.
+    supabase.realtime.setAuth().then(() => {
+      if (cancelled) return
+      channel.subscribe((status) => {
+        if (status !== 'SUBSCRIBED') return
+        void channel.track({ id: me.id, name: me.name })
+        // On the first join this closes the gap since the page rendered; on later joins (reconnects) it fetches
+        // whatever arrived while we were offline. mergeById makes repeats harmless.
+        void catchUp()
+      })
+    })
+
+    // The browser coming back online also triggers a catch-up, in case the socket rejoin is slow.
+    const onOnline = () => void catchUp()
+    window.addEventListener('online', onOnline)
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('online', onOnline)
+      channelRef.current = null
+      void supabase.removeChannel(channel)
+    }
+  }, [roomId, me.id, me.name, add, catchUp])
+
+  // Tick while someone is typing so their name disappears TYPING_HIDE_MS after their last event.
+  const anyTyping = Object.keys(typingUntil).length > 0
+  useEffect(() => {
+    if (!anyTyping) return
+    const t = setInterval(() => {
+      const t0 = Date.now()
+      setNow(t0)
+      setTypingUntil((cur) => Object.fromEntries(Object.entries(cur).filter(([, until]) => until > t0)))
+    }, 500)
+    return () => clearInterval(t)
+  }, [anyTyping])
+
+  const sendTyping = useCallback(() => {
+    const t = Date.now()
+    if (t - lastTypingSent.current < TYPING_EVERY_MS) return
+    lastTypingSent.current = t
+    void channelRef.current?.send({ type: 'broadcast', event: 'typing', payload: { id: me.id, name: me.name } })
+  }, [me.id, me.name])
+
+  const loadOlder = useCallback(async () => {
+    const oldest = messages[0]?.id
+    if (oldest === undefined) return
+    const page = await apiFetch<Message[]>(`/api/rooms/${roomId}/messages?before=${oldest}&limit=${CHAT_LIMITS.pageSize}`)
+    add(page)
+    setHasOlder(page.length >= CHAT_LIMITS.pageSize)
+  }, [messages, roomId, add])
+
+  const typing = Object.entries(typingUntil)
+    .filter(([, until]) => until > now)
+    .map(([name]) => name)
+
+  return { messages, online, typing, sendTyping, loadOlder, hasOlder, addMessages: add }
+}

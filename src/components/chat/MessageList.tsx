@@ -30,17 +30,26 @@ export function MessageList({ messages, meId, hasOlder, loadOlder }: Props) {
 
   async function onLoadOlder() {
     const box = boxRef.current
-    const heightBefore = box?.scrollHeight ?? 0
+    // Anchor on the first message the reader can see, and where it sits in the box. Height growth alone would
+    // also count a message appended at the bottom meanwhile.
+    const boxTop = box?.getBoundingClientRect().top ?? 0
+    const anchor = box
+      ? [...box.querySelectorAll<HTMLElement>('[data-message-id]')].find((el) => el.getBoundingClientRect().bottom > boxTop)
+      : undefined
+    const anchorId = anchor?.dataset.messageId
+    const offsetBefore = anchor ? anchor.getBoundingClientRect().top - boxTop : 0
     setLoading(true)
     try {
       await loadOlder()
     } finally {
       setLoading(false)
     }
-    // Keep the reader's place: shift by exactly the height added above, from wherever they are now
-    // (they may have scrolled while the page was loading).
+    // Put that message back where it was (from wherever the reader is now: they may have scrolled meanwhile).
     requestAnimationFrame(() => {
-      if (box) box.scrollTop += box.scrollHeight - heightBefore
+      if (!box || !anchorId) return
+      const el = box.querySelector<HTMLElement>(`[data-message-id="${anchorId}"]`)
+      if (!el) return
+      box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - offsetBefore
     })
   }
 

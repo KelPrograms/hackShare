@@ -37,12 +37,12 @@ export function useRoomChannel(roomId: string, me: Me, initial: Initial) {
 
   const channelRef = useRef<RealtimeChannel | null>(null)
   const lastTypingSent = useRef(0)
+  // The catch-up cursor: the highest id we know we have *everything* up to. Only pages fetched from the API move
+  // it (starting from the server-rendered page). Live inserts don't: if a catch-up fails and a live message then
+  // arrives, the retry must still fetch the gap before it. Messages fetched twice are dropped by mergeById.
+  const catchUpCursorRef = useRef(Math.max(0, ...initial.messages.map((m) => m.id)))
   // Refs so the Realtime callbacks (set up once per room) always see current values.
-  const lastIdRef = useRef(Math.max(0, ...initial.messages.map((m) => m.id)))
   const namesRef = useRef(new Map(initial.participants.map((p) => [p.id, p.displayName])))
-  useEffect(() => {
-    lastIdRef.current = Math.max(lastIdRef.current, messages.at(-1)?.id ?? 0)
-  }, [messages])
 
   const add = useCallback((incoming: Message[]) => setMessages((cur) => mergeById(cur, incoming)), [])
 
@@ -59,7 +59,7 @@ export function useRoomChannel(roomId: string, me: Me, initial: Initial) {
   const catchUp = useCallback(async () => {
     let failures = 0
     while (aliveRef.current) {
-      const after = lastIdRef.current
+      const after = catchUpCursorRef.current
       let page: Message[]
       try {
         page = await apiFetch<Message[]>(`/api/rooms/${roomId}/messages?after=${after}&limit=${CHAT_LIMITS.maxPageSize}`)
@@ -69,8 +69,8 @@ export function useRoomChannel(roomId: string, me: Me, initial: Initial) {
         continue
       }
       add(page)
+      if (page.length > 0) catchUpCursorRef.current = Math.max(catchUpCursorRef.current, page[page.length - 1].id)
       if (page.length < CHAT_LIMITS.maxPageSize) return
-      lastIdRef.current = Math.max(lastIdRef.current, page[page.length - 1].id)
     }
   }, [roomId, add])
 

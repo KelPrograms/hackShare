@@ -39,10 +39,10 @@ Status: todo · in progress · done · blocked. Only the orchestrator edits this
 | D1 | Frontend redesign (owner's request, off-plan): landing page + app-wide look and motion with the taste-skill system | frontend (tests re-run, then commit) | F5 | done | 1 | 8f81e16 | full suite 56/56 Playwright + 27/27 pgTAP, no test edits | picks made: hero "triptych", palette card-pastels, type Host Grotesk + JetBrains Mono, radius soft; keep every data-testid and behaviour |
 | R1 | README | orchestrator | F5 | done | 1 | 3a5c1c9 | architecture, security model with the tests that prove it, matching, chat, setup, tests |
 | Q1 | Full suite and CodeRabbit round 1 | tests | R1 | done | 1 | | suite green on 8f81e16; 115 files reviewed: 0 critical, 2 major, 18 minor |
-| Q2 | Triage and fixes | orchestrator (triage), file owners (fix) | Q1 | in progress | 1 | | all 20 valid, all fixed this round |
-| Q2.1 | CodeRabbit #1, #2, #4–#17, #20 (chat composer/catch-up, chips, forms, lists, a11y, sign-out) | frontend | Q2 | done | 1 | | 14 files, typecheck clean; commits with Q2 after the full suite |
-| Q2.2 | CodeRabbit #18 (reconnect test really closes the socket), #19 (dispose API contexts) | tests | Q2 | in progress | 1 | | |
-| Q2.3 | CodeRabbit #3 (README Node version) | orchestrator | Q2 | done | 1 | | in the tree; commits with Q2 |
-| Q2.4 | Catch-up `after=0` rejected in empty rooms (found by the fixed #18 test) | backend | Q2.2 | done | 1 | | `src/shared/api/chat.ts`; commits with Q2 |
-| Q3 | CodeRabbit round 2 | tests → orchestrator | Q2 | todo | 0 | | last round |
+| Q2 | Triage and fixes | orchestrator (triage), file owners (fix) | Q1 | done | 1 | 2670581, 193b9ec, e44321f | 19 of 20 fixed; #19 skipped with a reason; full suite 56/56 + 27/27 |
+| Q2.1 | CodeRabbit #1, #2, #4–#17, #20 (chat composer/catch-up, chips, forms, lists, a11y, sign-out) | frontend | Q2 | done | 1 | 2670581, 193b9ec | 14 files |
+| Q2.2 | CodeRabbit #18 (reconnect test really closes the socket); #19 (dispose API contexts) skipped | tests | Q2 | done | 1 | 2670581 | #19 not cheap (see decisions) |
+| Q2.3 | CodeRabbit #3 (README Node version) | orchestrator | Q2 | done | 1 | e44321f | |
+| Q2.4 | Catch-up `after=0` rejected in empty rooms (found by the fixed #18 test) | backend | Q2.2 | done | 1 | 2670581 | real bug |
+| Q3 | CodeRabbit round 2 | tests → orchestrator | Q2 | in progress | 1 | | last round: 115 files, 1 major + 2 minor, all frontend; all three fixed (typecheck clean); full suite + commit running |
 | Z1 | Stop and report | orchestrator | Q3 (or Q1 if round 1 had nothing to fix) | todo | 0 | | |

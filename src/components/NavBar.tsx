@@ -8,12 +8,19 @@ import { SignOutButton } from './SignOutButton'
 /** The brand link alone; also the loading fallback while the signed-in part streams in. */
 export function NavShell({ children }: { children?: React.ReactNode }) {
   return (
-    <header className="border-b border-zinc-200 bg-white/80 dark:border-zinc-800 dark:bg-zinc-950/80">
-      <nav className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
-        <Link href="/" className="font-semibold tracking-tight">
+    // An opaque bar with one hairline, the same at every scroll depth (no blur, shrink or colour flip).
+    <header className="sticky top-0 z-20 border-b border-line bg-bg">
+      <nav className="wrap flex h-[var(--nav)] items-center gap-6" aria-label="Main">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[20px] font-medium tracking-[-0.02em]">
+          <span
+            aria-hidden
+            className="grid h-7 w-7 place-items-center rounded-[8px] bg-ink text-[15px] font-semibold text-bg"
+          >
+            T
+          </span>
           Team Finder
         </Link>
-        <div className="ml-auto flex items-center gap-3 text-sm">{children}</div>
+        <div className="ml-auto flex min-w-0 items-center gap-5">{children}</div>
       </nav>
     </header>
   )
@@ -28,8 +35,8 @@ export async function NavBar() {
         <Link href="/signin" className="nav-link">
           Sign in
         </Link>
-        <Link href="/signup" className="btn-primary py-1.5">
-          Sign up
+        <Link href="/signup" className="btn-primary">
+          Create your profile
         </Link>
       </NavShell>
     )
@@ -43,32 +50,33 @@ export async function NavBar() {
       <Link href="/hackathons" className="nav-link">
         Hackathons
       </Link>
-      <Link href="/chat" className="nav-link" data-testid="nav-chat">
+      <Link href="/chat" className="nav-link gap-1.5" data-testid="nav-chat">
         Chat
         {unread > 0 && (
-          <span data-testid="chat-unread" className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">
+          <span data-testid="chat-unread" className="badge">
             {unread}
           </span>
         )}
       </Link>
-      <Link href="/inbox" className="nav-link" data-testid="nav-inbox">
+      <Link href="/inbox" className="nav-link gap-1.5" data-testid="nav-inbox">
         Inbox
         {waiting > 0 && (
-          <span data-testid="inbox-count" className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">
+          <span data-testid="inbox-count" className="badge">
             {waiting}
           </span>
         )}
       </Link>
+      <span aria-hidden className="hidden h-5 w-px bg-line md:block" />
       {profile ? (
-        <Link href={`/u/${user.id}`} className="nav-link font-medium" data-testid="nav-user">
+        <Link href={`/u/${user.id}`} className="nav-link hidden text-ink sm:inline-flex" data-testid="nav-user">
           {profile.displayName}
         </Link>
       ) : (
-        <span className="text-zinc-500" data-testid="nav-user">
+        <span className="hidden truncate text-[15px] text-muted sm:inline" data-testid="nav-user">
           {user.email}
         </span>
       )}
-      <Link href="/profile/edit" className="nav-link">
+      <Link href="/profile/edit" className="nav-link hidden md:inline-flex">
         Edit profile
       </Link>
       <SignOutButton />

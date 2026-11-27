@@ -44,7 +44,7 @@ export function TeamForm({ hackathons, roles, defaultHackathonId }: Props) {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         Hackathon
         <select
           value={hackathonId}
@@ -59,7 +59,7 @@ export function TeamForm({ hackathons, roles, defaultHackathonId }: Props) {
           ))}
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         Team name
         <input
           required
@@ -70,7 +70,7 @@ export function TeamForm({ hackathons, roles, defaultHackathonId }: Props) {
           className="input"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         What are you building?
         <textarea
           rows={3}
@@ -81,16 +81,16 @@ export function TeamForm({ hackathons, roles, defaultHackathonId }: Props) {
           className="input"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         Your role
         <RoleSelect roles={roles} value={ownerRoleId} onChange={setOwnerRoleId} label="Your role" testId="team-owner-role" />
       </label>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">
+        <legend className="mb-1 text-[14px] font-medium">
           Roles you still need ({openRoleIds.length}/{maxOpen})
         </legend>
         <div className="flex flex-wrap gap-2">
-          {openRoleIds.length === 0 && <p className="text-sm text-zinc-500">None yet.</p>}
+          {openRoleIds.length === 0 && <p className="text-[15px] text-muted">None yet.</p>}
           {openRoleIds.map((id, i) => (
             <span key={i} data-testid="new-open-role" className="chip chip-selected">
               {roleName(id)}
@@ -125,7 +125,7 @@ export function TeamForm({ hackathons, roles, defaultHackathonId }: Props) {
         </div>
       </fieldset>
       {error && (
-        <p role="alert" data-testid="form-error" className="text-sm text-red-600">
+        <p role="alert" data-testid="form-error" className="m-0 text-[15px] text-[#b3261e]">
           {error}
         </p>
       )}

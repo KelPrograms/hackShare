@@ -34,11 +34,11 @@ export function ChatRoom({ room, me, initialMessages }: Props) {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
-      <header className="flex flex-col gap-1 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-        <h1 className="font-semibold" data-testid="room-title">
+      <header className="flex flex-col gap-1 border-b border-line px-5 py-4">
+        <h1 className="m-0 text-[20px] tracking-[-0.02em]" data-testid="room-title">
           {room.title}
         </h1>
-        <p className="flex flex-wrap items-center gap-x-3 text-xs text-zinc-500" data-testid="online-list">
+        <p className="m-0 flex flex-wrap items-center gap-x-4 text-[13px] text-muted" data-testid="online-list">
           {online.length === 0 ? (
             <span>Connecting…</span>
           ) : (
@@ -52,7 +52,7 @@ export function ChatRoom({ room, me, initialMessages }: Props) {
         </p>
       </header>
       <MessageList messages={messages} meId={me.id} hasOlder={hasOlder} loadOlder={loadOlder} />
-      <p className="h-5 px-4 text-xs italic text-zinc-500" aria-live="polite">
+      <p className="m-0 h-6 px-5 text-[13px] italic text-muted" aria-live="polite">
         {typingLine && <span data-testid="typing-indicator">{typingLine}</span>}
       </p>
       <Composer roomId={room.id} readOnly={room.readOnly} onTyping={sendTyping} onSent={(m) => addMessages([m])} />

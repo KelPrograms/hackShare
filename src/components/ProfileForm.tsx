@@ -37,7 +37,7 @@ export function ProfileForm({ profile, skills }: Props) {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         Display name
         <input
           required
@@ -48,7 +48,7 @@ export function ProfileForm({ profile, skills }: Props) {
           className="input"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         School
         <input
           maxLength={PROFILE_LIMITS.school}
@@ -59,7 +59,7 @@ export function ProfileForm({ profile, skills }: Props) {
         />
       </label>
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <label className="flex flex-col gap-1.5 text-[14px] font-medium">
           GitHub URL
           <input
             type="url"
@@ -71,7 +71,7 @@ export function ProfileForm({ profile, skills }: Props) {
             className="input"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <label className="flex flex-col gap-1.5 text-[14px] font-medium">
           Portfolio URL
           <input
             type="url"
@@ -84,7 +84,7 @@ export function ProfileForm({ profile, skills }: Props) {
           />
         </label>
       </div>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         Bio
         <textarea
           rows={4}
@@ -96,11 +96,11 @@ export function ProfileForm({ profile, skills }: Props) {
         />
       </label>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">Skills</legend>
+        <legend className="mb-1 text-[14px] font-medium">Skills</legend>
         <SkillPicker skills={skills} selectedIds={skillIds} onChange={setSkillIds} max={PROFILE_LIMITS.skills} />
       </fieldset>
       {error && (
-        <p role="alert" data-testid="form-error" className="text-sm text-red-600">
+        <p role="alert" data-testid="form-error" className="m-0 text-[15px] text-[#b3261e]">
           {error}
         </p>
       )}

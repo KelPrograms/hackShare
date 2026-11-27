@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Chat · Team Finder' }
 
 export default function RoomPage({ params }: PageProps<'/chat/[roomId]'>) {
   return (
-    <Suspense fallback={<p className="p-10 text-zinc-500">Loading conversation…</p>}>
+    <Suspense fallback={<p className="p-10 text-muted">Loading conversation…</p>}>
       <RoomView params={params} />
     </Suspense>
   )
@@ -32,12 +32,15 @@ async function RoomView({ params }: { params: Promise<{ roomId: string }> }) {
   const me = { id: user.id, name: profile?.displayName ?? user.email }
 
   return (
-    <div className="mx-auto grid h-[calc(100dvh-3.5rem)] w-full max-w-5xl grid-cols-1 border-x border-zinc-200 md:grid-cols-[18rem_1fr] dark:border-zinc-800">
-      <aside className="hidden overflow-y-auto border-r border-zinc-200 md:block dark:border-zinc-800">
+    // The chat fills the screen under the nav: one app window on the page's edges.
+    <div className="wrap flex py-6">
+      <div className="app-frame grid h-[calc(100dvh-var(--nav)-48px)] min-h-[480px] w-full grid-cols-1 md:grid-cols-[20rem_1fr]">
+      <aside className="hidden overflow-y-auto border-r border-line bg-bg md:block">
         <RoomList initialRooms={rooms} activeId={room.id} />
       </aside>
       {/* key: a fresh hook state (and Realtime channel) per room when navigating between rooms. */}
       <ChatRoom key={room.id} room={room} me={me} initialMessages={latest} />
+      </div>
     </div>
   )
 }

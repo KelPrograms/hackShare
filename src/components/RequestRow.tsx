@@ -47,10 +47,10 @@ function describe(item: JoinRequest, side: Props['side']) {
 }
 
 const STATUS_STYLE: Record<JoinRequest['status'], string> = {
-  pending: 'text-amber-600',
-  accepted: 'text-emerald-600',
-  declined: 'text-red-600',
-  cancelled: 'text-zinc-500',
+  pending: 'text-accent',
+  accepted: 'text-emerald-700',
+  declined: 'text-[#b3261e]',
+  cancelled: 'text-muted',
 }
 
 /** One join request or invite with the actions the viewer may take on it. */
@@ -66,10 +66,10 @@ export function RequestRow({ item, side, testId = 'inbox-item' }: Props) {
     <li
       data-testid={testId}
       data-status={item.status}
-      className="flex flex-col gap-2 rounded-md border border-zinc-200 px-3 py-2 dark:border-zinc-800"
+      className="flex flex-col gap-2 rounded-[12px] border border-line bg-card px-4 py-3"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <p className="min-w-0 flex-1 text-sm">{describe(item, side)}</p>
+        <p className="m-0 min-w-0 flex-1 text-[15px]">{describe(item, side)}</p>
         {/* A direct room exists for any request/invite between the pair, whatever its status. */}
         <DirectMessageButton
           teamId={item.teamId}
@@ -83,7 +83,7 @@ export function RequestRow({ item, side, testId = 'inbox-item' }: Props) {
               disabled={busy}
               onClick={() => act('accept')}
               data-testid="request-accept"
-              className="btn-primary py-1.5"
+              className="btn-primary"
             >
               Accept
             </button>
@@ -92,7 +92,7 @@ export function RequestRow({ item, side, testId = 'inbox-item' }: Props) {
               disabled={busy}
               onClick={() => act('decline')}
               data-testid="request-decline"
-              className="btn-secondary py-1.5"
+              className="btn-secondary"
             >
               Decline
             </button>
@@ -104,19 +104,19 @@ export function RequestRow({ item, side, testId = 'inbox-item' }: Props) {
             disabled={busy}
             onClick={() => act('cancel')}
             data-testid="request-cancel"
-            className="btn-secondary py-1.5"
+            className="btn-secondary"
           >
             Cancel
           </button>
         )}
         {!pending && (
-          <span data-testid="request-status" className={`text-xs font-medium uppercase ${STATUS_STYLE[item.status]}`}>
+          <span data-testid="request-status" className={`text-[13px] font-medium ${STATUS_STYLE[item.status]}`}>
             {item.status}
           </span>
         )}
       </div>
       {error && (
-        <p role="alert" data-testid="form-error" className="text-sm text-red-600">
+        <p role="alert" data-testid="form-error" className="m-0 text-[15px] text-[#b3261e]">
           {error}
         </p>
       )}

@@ -38,11 +38,8 @@ export function AttendButton({ hackathonId, attending: initialAttending, attende
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-zinc-600 dark:text-zinc-400">
-          <span data-testid="attendee-count">{count}</span> attending
-        </span>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={toggle}
@@ -53,9 +50,15 @@ export function AttendButton({ hackathonId, attending: initialAttending, attende
         >
           {attending ? 'Attending ✓' : 'Attend'}
         </button>
+        <span className="text-[15px] text-muted">
+          <span data-testid="attendee-count" className="font-mono text-[15px] font-medium text-ink">
+            {count}
+          </span>{' '}
+          attending
+        </span>
       </div>
       {error && (
-        <p role="alert" data-testid="form-error" className="text-right text-sm text-red-600">
+        <p role="alert" data-testid="form-error" className="m-0 text-[15px] text-[#b3261e]">
           {error.message}
           {error.code === 'profile_required' && (
             <>

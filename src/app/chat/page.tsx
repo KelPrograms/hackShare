@@ -4,12 +4,13 @@ import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/server/auth'
 import { listRooms } from '@/server/chat'
 import { RoomList } from '@/components/chat/RoomList'
+import { PageHead } from '@/components/PageHead'
 
 export const metadata: Metadata = { title: 'Chat · Team Finder' }
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<p className="p-10 text-zinc-500">Loading your conversations…</p>}>
+    <Suspense fallback={<p className="p-10 text-muted">Loading your conversations…</p>}>
       <ChatHome />
     </Suspense>
   )
@@ -20,11 +21,14 @@ async function ChatHome() {
   if (!user) redirect('/signin')
   const rooms = await listRooms(user.id)
   return (
-    <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 border-x border-zinc-200 md:grid-cols-[18rem_1fr] dark:border-zinc-800">
-      <aside className="border-b border-zinc-200 md:border-b-0 md:border-r dark:border-zinc-800">
-        <RoomList initialRooms={rooms} activeId={null} />
-      </aside>
-      <div className="hidden items-center justify-center text-sm text-zinc-500 md:flex">Pick a conversation.</div>
+    <div className="wrap flex flex-col gap-8 py-12 max-sm:py-8">
+      <PageHead title="Chat" lead="Your team rooms and one-on-one conversations with team owners and candidates." />
+      <div className="app-frame grid min-h-[60svh] grid-cols-1 md:grid-cols-[20rem_1fr]">
+        <aside className="border-b border-line bg-bg md:border-r md:border-b-0">
+          <RoomList initialRooms={rooms} activeId={null} />
+        </aside>
+        <div className="hidden items-center justify-center text-[15px] text-muted md:flex">Pick a conversation.</div>
+      </div>
     </div>
   )
 }

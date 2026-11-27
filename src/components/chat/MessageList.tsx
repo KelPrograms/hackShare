@@ -46,12 +46,12 @@ export function MessageList({ messages, meId, hasOlder, loadOlder }: Props) {
           onClick={onLoadOlder}
           disabled={loading}
           data-testid="load-older"
-          className="btn-secondary self-center py-1"
+          className="btn-secondary self-center"
         >
           {loading ? 'Loading…' : 'Load older messages'}
         </button>
       )}
-      {messages.length === 0 && <p className="m-auto text-sm text-zinc-500">No messages yet. Say hi!</p>}
+      {messages.length === 0 && <p className="m-auto text-[15px] text-muted">No messages yet. Say hi!</p>}
       {messages.map((m) => {
         const mine = m.senderId === meId
         return (
@@ -61,12 +61,12 @@ export function MessageList({ messages, meId, hasOlder, loadOlder }: Props) {
             data-message-id={m.id}
             className={`flex max-w-[80%] flex-col gap-0.5 ${mine ? 'self-end items-end' : 'self-start'}`}
           >
-            <span className="text-xs text-zinc-500">
+            <span className="mono text-muted">
               {mine ? 'You' : m.senderName} · {time.format(new Date(m.createdAt))}
             </span>
             <p
-              className={`whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm ${
-                mine ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'bg-zinc-100 dark:bg-zinc-800'
+              className={`m-0 whitespace-pre-wrap break-words rounded-[12px] px-3.5 py-2 text-[15px] leading-normal ${
+                mine ? 'bg-ink text-bg' : 'bg-surface'
               }`}
             >
               {m.body}

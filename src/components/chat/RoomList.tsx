@@ -29,7 +29,7 @@ export function RoomList({ initialRooms, activeId }: { initialRooms: RoomSummary
   }, [])
 
   if (rooms.length === 0) {
-    return <p className="p-4 text-sm text-zinc-500">No conversations yet. Join or create a team to get a team chat.</p>
+    return <p className="p-4 text-[15px] text-muted">No conversations yet. Join or create a team to get a team chat.</p>
   }
 
   return (
@@ -45,19 +45,21 @@ export function RoomList({ initialRooms, activeId }: { initialRooms: RoomSummary
               data-testid="room-item"
               data-room-id={r.id}
               aria-current={active ? 'page' : undefined}
-              className={`flex items-center gap-2 border-b border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800 ${
-                active ? 'bg-zinc-100 dark:bg-zinc-800' : 'hover:bg-zinc-50 dark:hover:bg-zinc-900'
+              className={`relative flex items-center gap-3 border-b border-line px-5 py-3.5 text-[15px] transition-colors duration-150 ${
+                active ? 'bg-card' : 'hover:bg-card'
               }`}
             >
+              {/* The open room: a 2px accent bar on its left edge. */}
+              {active && <span aria-hidden className="absolute inset-y-0 left-0 w-[2px] bg-accent" />}
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-medium">{r.title}</span>
-                <span className="text-xs text-zinc-500">
+                <span className="text-[13px] text-muted">
                   {r.kind === 'team' ? 'Team chat' : 'Direct'}
                   {r.readOnly && ' · read-only'}
                 </span>
               </span>
               {unread > 0 && (
-                <span data-testid="room-unread" className="rounded-full bg-red-600 px-2 py-0.5 text-xs text-white">
+                <span data-testid="room-unread" className="badge">
                   {unread}
                 </span>
               )}

@@ -36,7 +36,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const isSignIn = mode === 'signin'
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         Email
         <input
           type="email"
@@ -48,7 +48,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           className="input"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="flex flex-col gap-1.5 text-[14px] font-medium">
         Password
         <input
           type="password"
@@ -62,7 +62,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         />
       </label>
       {error && (
-        <p role="alert" data-testid="form-error" className="text-sm text-red-600">
+        <p role="alert" data-testid="form-error" className="m-0 text-[15px] text-[#b3261e]">
           {error}
         </p>
       )}
@@ -74,7 +74,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       >
         {busy ? 'Please wait…' : isSignIn ? 'Sign in' : 'Create account'}
       </button>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-[15px] text-muted">
         {isSignIn ? 'New here? ' : 'Already have an account? '}
         <Link href={isSignIn ? '/signup' : '/signin'} className="link">
           {isSignIn ? 'Create an account' : 'Sign in'}

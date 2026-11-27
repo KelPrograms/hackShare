@@ -33,7 +33,7 @@ export function Composer({ roomId, readOnly, onTyping, onSent }: Props) {
 
   if (readOnly) {
     return (
-      <p data-testid="composer-readonly" className="border-t border-zinc-200 p-4 text-sm text-zinc-500 dark:border-zinc-800">
+      <p data-testid="composer-readonly" className="border-t border-line p-4 text-[15px] text-muted">
         This conversation is read-only.
       </p>
     )
@@ -45,7 +45,7 @@ export function Composer({ roomId, readOnly, onTyping, onSent }: Props) {
         e.preventDefault()
         void send()
       }}
-      className="flex flex-col gap-1 border-t border-zinc-200 p-3 dark:border-zinc-800"
+      className="flex flex-col gap-1 border-t border-line p-3"
     >
       <div className="flex items-end gap-2">
         <textarea
@@ -72,7 +72,7 @@ export function Composer({ roomId, readOnly, onTyping, onSent }: Props) {
         </button>
       </div>
       {error && (
-        <p role="alert" data-testid="form-error" className="text-sm text-red-600">
+        <p role="alert" data-testid="form-error" className="m-0 text-[15px] text-[#b3261e]">
           {error}
         </p>
       )}

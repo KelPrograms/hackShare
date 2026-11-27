@@ -20,7 +20,7 @@ export function TeamActions({ team, teamRoomId }: { team: Team; teamRoomId: stri
   const full = team.memberCount >= team.maxTeamSize
 
   const errorLine = error && (
-    <p role="alert" data-testid="form-error" className="text-sm text-red-600">
+    <p role="alert" data-testid="form-error" className="m-0 text-[15px] text-[#b3261e]">
       {error}
     </p>
   )
@@ -79,8 +79,8 @@ export function TeamActions({ team, teamRoomId }: { team: Team; teamRoomId: stri
     )
   }
 
-  if (full) return <p className="text-sm text-zinc-500">This team is full.</p>
-  if (choices.length === 0) return <p className="text-sm text-zinc-500">This team isn’t looking for anyone right now.</p>
+  if (full) return <p className="text-[15px] text-muted">This team is full.</p>
+  if (choices.length === 0) return <p className="text-[15px] text-muted">This team isn’t looking for anyone right now.</p>
 
   return (
     <div className="flex flex-col items-start gap-2">

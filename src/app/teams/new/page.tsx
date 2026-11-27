@@ -5,15 +5,16 @@ import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/server/auth'
 import { listHackathons } from '@/server/hackathons'
 import { listRoles } from '@/server/profiles'
+import { PageHead } from '@/components/PageHead'
 import { TeamForm } from '@/components/TeamForm'
 
 export const metadata: Metadata = { title: 'New team · Team Finder' }
 
 export default function NewTeamPage({ searchParams }: PageProps<'/teams/new'>) {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 py-10">
-      <h1 className="text-2xl font-semibold">Create a team</h1>
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+    <div className="wrap flex flex-col gap-10 py-16 max-sm:py-10">
+      <PageHead title="Create a team" lead="Say what you’re building and which roles you still need. Matching starts right away." />
+      <Suspense fallback={<p className="muted">Loading…</p>}>
         <NewTeam searchParams={searchParams} />
       </Suspense>
     </div>
@@ -30,7 +31,7 @@ async function NewTeam({ searchParams }: { searchParams: Promise<Record<string, 
 
   if (attending.length === 0) {
     return (
-      <p className="text-zinc-600 dark:text-zinc-400">
+      <p className="text-muted">
         Mark a hackathon as attending first, then create a team for it.{' '}
         <Link href="/hackathons" className="link">
           Browse hackathons
@@ -39,10 +40,12 @@ async function NewTeam({ searchParams }: { searchParams: Promise<Record<string, 
     )
   }
   return (
+    <div className="card max-w-3xl">
     <TeamForm
       hackathons={attending.map((h) => ({ id: h.id, name: h.name, maxTeamSize: h.maxTeamSize }))}
       roles={roles}
       defaultHackathonId={preselect}
     />
+    </div>
   )
 }

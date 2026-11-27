@@ -29,7 +29,7 @@ export function DemoSignInButton({ className = 'btn-secondary' }: { className?: 
         {busy ? 'Signing in…' : 'Try as demo user'}
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="m-0 text-[15px] text-[#b3261e]">
           {error}
         </p>
       )}

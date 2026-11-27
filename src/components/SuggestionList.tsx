@@ -9,7 +9,7 @@ import { useApiAction } from './useApiAction'
 export function SuggestionList({ teamId, suggestions }: { teamId: string; suggestions: Suggestion[] }) {
   if (suggestions.length === 0) {
     return (
-      <p className="text-sm text-zinc-500">
+      <p className="text-[15px] text-muted">
         No one attending this hackathon covers your open roles yet. Check back as more people sign up.
       </p>
     )
@@ -43,26 +43,26 @@ function SuggestionRow({ teamId, s }: { teamId: string; s: Suggestion }) {
   return (
     <li
       data-testid="suggestion"
-      className="flex flex-col gap-2 rounded-md border border-zinc-200 px-3 py-2 dark:border-zinc-800"
+      className="flex flex-col gap-2 rounded-[12px] border border-line bg-card px-4 py-3"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <p className="min-w-0 flex-1 text-sm">
+        <p className="m-0 min-w-0 flex-1 text-[15px]">
           <Link href={`/u/${s.profileId}`} className="font-medium hover:underline">
             {s.displayName}
           </Link>
-          {s.school && <span className="text-zinc-500"> ({s.school})</span>}
+          {s.school && <span className="text-muted"> ({s.school})</span>}
           {' · '}
           <span data-testid="suggestion-covers">
             Covers {roles} · {skills}
           </span>
         </p>
         {pending === 'invite' && (
-          <span data-testid="suggestion-pending" className="text-sm font-medium text-amber-600">
+          <span data-testid="suggestion-pending" className="text-[15px] font-medium text-accent">
             Invited
           </span>
         )}
         {pending === 'request' && (
-          <span data-testid="suggestion-pending" className="text-sm font-medium text-amber-600">
+          <span data-testid="suggestion-pending" className="text-[15px] font-medium text-accent">
             Requested
           </span>
         )}
@@ -73,14 +73,14 @@ function SuggestionRow({ teamId, s }: { teamId: string; s: Suggestion }) {
             // One covered role → invite for it; several → let the owner pick which one.
             onClick={() => (s.coveredRoles.length === 1 ? invite(s.coveredRoles[0].roleId) : setChoosing(true))}
             data-testid="suggestion-invite"
-            className="btn-primary py-1.5"
+            className="btn-primary"
           >
             Invite
           </button>
         )}
         {pending === null && choosing && (
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-zinc-500">Invite as</span>
+          <div className="flex flex-wrap items-center gap-2 text-[15px]">
+            <span className="text-muted">Invite as</span>
             {s.coveredRoles.map((r) => (
               <button
                 key={r.roleId}
@@ -88,7 +88,7 @@ function SuggestionRow({ teamId, s }: { teamId: string; s: Suggestion }) {
                 disabled={busy}
                 onClick={() => invite(r.roleId)}
                 data-testid="suggestion-role"
-                className="btn-secondary py-1.5"
+                className="btn-secondary"
               >
                 {r.roleName}
               </button>
@@ -100,7 +100,7 @@ function SuggestionRow({ teamId, s }: { teamId: string; s: Suggestion }) {
         )}
       </div>
       {error && (
-        <p role="alert" data-testid="form-error" className="text-sm text-red-600">
+        <p role="alert" data-testid="form-error" className="m-0 text-[15px] text-[#b3261e]">
           {error}
         </p>
       )}

@@ -11,13 +11,14 @@ import type { Team } from '@/shared/api/teams'
 import { RequestRow } from '@/components/RequestRow'
 import { SuggestionList } from '@/components/SuggestionList'
 import { TeamActions } from '@/components/TeamActions'
+import { PageHead } from '@/components/PageHead'
 
 export const metadata: Metadata = { title: 'Team · Team Finder' }
 
 export default function TeamPage({ params }: PageProps<'/teams/[id]'>) {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 py-10">
-      <Suspense fallback={<p className="text-zinc-500">Loading team…</p>}>
+    <div className="wrap flex flex-col gap-10 py-16 max-sm:py-10">
+      <Suspense fallback={<p className="muted">Loading team…</p>}>
         <TeamView params={params} />
       </Suspense>
     </div>
@@ -32,57 +33,75 @@ async function TeamView({ params }: { params: Promise<{ id: string }> }) {
   const teamRoomId = rooms.find((r) => r.kind === 'team' && r.teamId === team.id)?.id ?? null
 
   return (
-    <article className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <Link href={`/hackathons/${team.hackathonId}`} className="text-sm text-zinc-500 hover:underline">
-          ← {team.hackathonName}
-        </Link>
-        <h1 className="text-2xl font-semibold" data-testid="team-title">
-          {team.name}
-        </h1>
-        <p className="text-sm text-zinc-500">
-          {team.memberCount}/{team.maxTeamSize} members
-        </p>
-        {team.description && <p className="whitespace-pre-line">{team.description}</p>}
-      </header>
+    <article className="flex flex-col gap-10">
+      <PageHead
+        eyebrow={
+          <Link href={`/hackathons/${team.hackathonId}`} className="link">
+            ← {team.hackathonName}
+          </Link>
+        }
+        title={team.name}
+        testId="team-title"
+        lead={
+          <>
+            <span className="font-mono text-[15px]">
+              {team.memberCount}/{team.maxTeamSize}
+            </span>{' '}
+            members
+          </>
+        }
+      />
+      {team.description && <p className="m-0 max-w-[62ch] whitespace-pre-line text-[18px]">{team.description}</p>}
 
       <TeamActions team={team} teamRoomId={teamRoomId} />
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Members</h2>
-        <ul className="flex flex-col gap-2">
-          {team.members.map((m) => (
-            <li
-              key={m.profileId}
-              data-testid="team-member"
-              className="flex items-center justify-between rounded-md border border-zinc-200 px-3 py-2 dark:border-zinc-800"
-            >
-              <Link href={`/u/${m.profileId}`} className="hover:underline">
-                {m.displayName}
-                {m.isOwner && <span className="text-zinc-500"> · owner</span>}
-              </Link>
-              <span className="chip">{m.roleName}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <section className="card flex flex-col gap-4" aria-labelledby="members-h">
+            <h2 id="members-h" className="section-title">
+              Members
+            </h2>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {team.members.map((m) => (
+                <li
+                  key={m.profileId}
+                  data-testid="team-member"
+                  className="flex items-center justify-between gap-3 border-t border-line py-3 first:border-0 first:pt-0"
+                >
+                  <Link href={`/u/${m.profileId}`} className="link">
+                    {m.displayName}
+                    {m.isOwner && <span className="muted"> · owner</span>}
+                  </Link>
+                  <span className="chip">{m.roleName}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Still needed</h2>
-        {team.openRoles.length === 0 ? (
-          <p className="text-sm text-zinc-500">No open roles.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {team.openRoles.map((r) => (
-              <span key={r.id} data-testid="open-role" className="chip">
-                {r.roleName}
-              </span>
-            ))}
+          <section className="card flex flex-col gap-4" aria-labelledby="needed-h">
+            <h2 id="needed-h" className="section-title">
+              Still needed
+            </h2>
+            {team.openRoles.length === 0 ? (
+              <p className="muted m-0">No open roles.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {team.openRoles.map((r) => (
+                  <span key={r.id} data-testid="open-role" className="chip chip-selected">
+                    {r.roleName}
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {team.viewer.isOwner && (
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <OwnerPanel team={team} viewerId={user.id} />
           </div>
         )}
-      </section>
-
-      {team.viewer.isOwner && <OwnerPanel team={team} viewerId={user.id} />}
+      </div>
     </article>
   )
 }
@@ -95,21 +114,21 @@ async function OwnerPanel({ team, viewerId }: { team: Team; viewerId: string }) 
 
   return (
     <>
-      <section className="flex flex-col gap-3" data-testid="suggestions">
+      <section className="card flex flex-col gap-4" data-testid="suggestions">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Suggested teammates</h2>
-          <p className="text-sm text-zinc-500">
+          <h2 className="section-title">Suggested teammates</h2>
+          <p className="muted m-0">
             Attendees on no team yet, ranked by how many of your open roles they cover, then by matching skills.
           </p>
         </div>
         <SuggestionList teamId={team.id} suggestions={suggestions} />
       </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Requests to join</h2>
+      <section className="card flex flex-col gap-4">
+        <h2 className="section-title">Requests to join</h2>
         {incoming.length === 0 ? (
-          <p className="text-sm text-zinc-500">No pending requests.</p>
+          <p className="muted m-0">No pending requests.</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {incoming.map((r) => (
               <RequestRow key={r.id} item={r} side="incoming" testId="team-request" />
             ))}
@@ -117,8 +136,8 @@ async function OwnerPanel({ team, viewerId }: { team: Team; viewerId: string }) 
         )}
         {invites.length > 0 && (
           <>
-            <h3 className="font-medium">Invites sent</h3>
-            <ul className="flex flex-col gap-2">
+            <h3 className="m-0 mt-2 text-[16px] tracking-normal">Invites sent</h3>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {invites.map((r) => (
                 <RequestRow key={r.id} item={r} side="outgoing" testId="team-invite" />
               ))}

@@ -66,10 +66,10 @@ export function SkillPicker({ skills, selectedIds, onChange, max }: Props) {
 
       {q && (
         <div role="listbox" aria-label="Matching skills" className="flex flex-col gap-2">
-          {matches.length === 0 && <p className="text-sm text-zinc-500">No skill matches “{query}”.</p>}
+          {matches.length === 0 && <p className="text-[15px] text-muted">No skill matches “{query}”.</p>}
           {groupByRole(matches).map(([role, list]) => (
             <div key={role} className="flex flex-wrap items-center gap-2">
-              <span className="w-24 text-xs font-semibold uppercase text-zinc-500">{role}</span>
+              <span className="label w-24 shrink-0">{role}</span>
               {list.map((s) => (
                 <button
                   key={s.id}
@@ -78,7 +78,7 @@ export function SkillPicker({ skills, selectedIds, onChange, max }: Props) {
                   aria-selected={false}
                   onClick={() => add(s.id)}
                   data-testid="skill-option"
-                  className="chip hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                  className="chip"
                 >
                   + {s.name}
                 </button>
@@ -89,10 +89,10 @@ export function SkillPicker({ skills, selectedIds, onChange, max }: Props) {
       )}
 
       <div className="flex flex-col gap-2" aria-label="Your skills">
-        {selected.length === 0 && <p className="text-sm text-zinc-500">No skills picked yet.</p>}
+        {selected.length === 0 && <p className="text-[15px] text-muted">No skills picked yet.</p>}
         {groupByRole(selected).map(([role, list]) => (
           <div key={role} className="flex flex-wrap items-center gap-2">
-            <span className="w-24 text-xs font-semibold uppercase text-zinc-500">{role}</span>
+            <span className="label w-24 shrink-0">{role}</span>
             {list.map((s) => (
               <span key={s.id} data-testid="skill-chip" className="chip chip-selected">
                 {s.name}
@@ -108,7 +108,7 @@ export function SkillPicker({ skills, selectedIds, onChange, max }: Props) {
             ))}
           </div>
         ))}
-        <p className="text-xs text-zinc-500">
+        <p className="label">
           {selectedIds.length}/{max} skills
         </p>
       </div>

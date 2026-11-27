@@ -32,11 +32,11 @@ export function DirectMessageButton({ teamId, candidateId, label }: Props) {
 
   return (
     <span className="inline-flex flex-col gap-1">
-      <button type="button" onClick={onClick} disabled={busy} data-testid="message-direct" className="btn-secondary py-1.5">
+      <button type="button" onClick={onClick} disabled={busy} data-testid="message-direct" className="btn-secondary">
         {label}
       </button>
       {error && (
-        <span role="alert" data-testid="form-error" className="text-xs text-red-600">
+        <span role="alert" data-testid="form-error" className="text-[13px] text-[#b3261e]">
           {error}
         </span>
       )}

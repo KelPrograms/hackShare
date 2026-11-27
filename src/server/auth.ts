@@ -1,6 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { cookies, headers } from 'next/headers'
+import { io } from 'next/cache'
 import { createServerClient } from '@supabase/ssr'
 import { createClient, type User } from '@supabase/supabase-js'
 import type { AuthUser } from '@/shared/api/core'
@@ -51,6 +52,9 @@ const userFromCookies = cache(async (): Promise<AuthUser | null> => {
 
 /** The signed-in user, or null. Checks the Bearer header first, then the session cookie. */
 export async function getCurrentUser(req?: Request): Promise<AuthUser | null> {
+  // The session check reads the clock (token expiry), so keep it out of the prerendered static shell
+  // (Next.js 16 Cache Components). io() resolves immediately during a real request.
+  if (!req) await io()
   const authorization = req ? req.headers.get('authorization') : (await headers()).get('authorization')
   const token = bearerToken(authorization)
   if (token) return userFromToken(token)

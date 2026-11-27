@@ -18,7 +18,13 @@ export const viewport: Viewport = { themeColor: "#f7f7f5" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-radius="soft" className={`${host.variable} ${jetbrains.variable} h-full antialiased`}>
+    // suppressHydrationWarning (this element only): browser extensions such as LanguageTool add attributes to <html>.
+    <html
+      lang="en"
+      data-radius="soft"
+      className={`${host.variable} ${jetbrains.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col">
         {/* The nav reads the session, so it streams in; the brand-only shell shows until then. */}
         <Suspense fallback={<NavShell />}>

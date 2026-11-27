@@ -72,7 +72,7 @@ Example from the design: a team needs a Backend developer. Amira (Node, Postgres
 
 ## Setup
 
-You need **Node.js 20+** and **Docker Desktop** (running).
+You need **Node.js 20.12 or newer** (built and tested with Node 22; Next.js 16 needs 20.9+ and the test setup uses `process.loadEnvFile`, added in 20.12) and **Docker Desktop** (running).
 
 ```bash
 npm install

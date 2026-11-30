@@ -46,3 +46,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# AI agent setup and build-process notes: kept locally, not published
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/

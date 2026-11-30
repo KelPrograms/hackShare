@@ -38,7 +38,6 @@ Browser ──► Supabase                     ──► Postgres   (sign-in, an
 | `supabase/seed.sql` | demo data loaded on every reset |
 | `supabase/tests/` | pgTAP tests of the database security rules |
 | `tests/api/`, `tests/e2e/` | Playwright API tests and browser tests |
-| `docs/` | design, plan, task log, and every decision with its reason |
 
 ## Security model
 
@@ -111,8 +110,3 @@ Not deployed yet. On a host that starts many short-lived server instances, point
 ## How it was built
 
 The app was designed with the owner, then built mostly autonomously by four Claude Code sessions in one folder, each owning its own files: an orchestrator (planning, task log, decisions), a backend worker (database, security rules, API), a frontend worker (pages and chat UI) and a tests-and-git worker (all tests and every commit, on branch `build/teamfinder`). Each feature started with a written contract in `src/shared/api/`, so pages, routes and tests were built in parallel against it.
-
-- Design: [`docs/superpowers/specs/2026-11-25-teamfinder-design.md`](docs/superpowers/specs/2026-11-25-teamfinder-design.md)
-- Plan: [`docs/superpowers/plans/2026-11-25-teamfinder.md`](docs/superpowers/plans/2026-11-25-teamfinder.md)
-- Task log: [`docs/tasks.md`](docs/tasks.md)
-- Every decision and why: [`docs/decisions.md`](docs/decisions.md)
